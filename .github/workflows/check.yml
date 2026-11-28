@@ -1,0 +1,46 @@
+name: Checks
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Every file sw.js precaches exists
+        run: node scripts/check-sw-precache.js
+
+      - name: Money Monsters file is kid-neutral
+        run: bash scripts/check-money-monsters.sh
+
+      - name: Money Monsters matches the other repo's main branch (warning only)
+        continue-on-error: true
+        env:
+          OTHER_REPO: rivers-daily-doggo
+          OTHER_FILE: money-monsters.html
+        run: |
+          mine=$(ls money-monsters*.html | head -n1)
+          url="https://raw.githubusercontent.com/${{ github.repository_owner }}/$OTHER_REPO/main/$OTHER_FILE"
+          if ! curl -fsSL "$url" -o /tmp/other-mm.html; then
+            echo "::warning::Could not download $OTHER_REPO/$OTHER_FILE to compare (private repo?). Run scripts/check-money-monsters.sh locally."
+          elif ! cmp -s "$mine" /tmp/other-mm.html; then
+            echo "::warning::$mine differs from $OTHER_REPO main ($OTHER_FILE). They must be byte-identical once both are merged. See CLAUDE.md."
+          else
+            echo "Identical to $OTHER_REPO main."
+          fi
+
+      - name: Install Playwright Chromium
+        run: |
+          npm i --no-save --no-package-lock playwright
+          npx playwright install --with-deps chromium
+
+      - name: App and Money Monsters load in Chromium with no errors
+        run: node scripts/smoke-test.js
