@@ -741,6 +741,15 @@ body.onbreak .musicbtn{display:none}
 .bankframe{display:block;width:100%;height:calc(100dvh - 120px);min-height:620px;border:3px solid var(--ink);border-radius:14px;box-shadow:4px 4px 0 var(--ink);background:#171037}
 #bankview{padding-top:6px;padding-bottom:30px}
 #mmctl{position:fixed;inset:0;z-index:200;background:#171037;display:flex;flex-direction:column}#mmctl .mmbar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 12px;background:#2b1d10;color:#f6e3a1;font-size:18px}#mmctl .mmbar button{margin:0}#mmctl iframe{flex:1;width:100%;border:0;background:#171037}
+.askbox .askrow{display:flex;align-items:center;gap:12px}.askbox img{width:76px;height:auto}.askbox p{margin:0}
+.askpage .askdesk{max-width:820px;margin:0 auto}.askchief{display:flex;align-items:center;gap:14px;margin-bottom:10px}.askchief img{width:110px;height:auto}.askchief .bubble{margin:0;flex:1}
+.askideas{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}.askideas button{min-height:38px;font-size:15px;padding:0 12px}
+.askwait{display:flex;align-items:center;justify-content:center;gap:8px;padding:18px;font-style:italic}.askwait span{font-size:30px;animation:wiggle 1s infinite}.askwait p{margin:0}
+.askwait i{width:8px;height:8px;border-radius:50%;background:var(--ink);animation:twk 1s infinite}.askwait i:nth-of-type(2){animation-delay:.2s}.askwait i:nth-of-type(3){animation-delay:.4s}
+.askcard{background:#fffaf0;border:3px double var(--ink);padding:16px 18px;margin-top:14px;animation:pop .5s ease both}.askQ{font-family:'Playfair Display',Georgia,serif;font-size:22px;font-style:italic;margin:6px 0 12px}
+.askQ span{display:block;font-size:15px;font-style:normal;color:var(--muted);margin-top:4px}.askA{font-size:20px;line-height:1.55;margin:0 0 8px}.asksign{text-align:right;font-style:italic;margin:0 0 10px}
+.askerr{background:#fde2ec;border:2px solid var(--ink);padding:10px 14px;font-size:18px;margin-top:12px}
+.asklog{margin-top:8px}.asklog summary{cursor:pointer;font-weight:700}.asklogi{border-bottom:1px dashed var(--muted);padding:8px 0}.asklogi small{display:block;color:var(--muted)}.asklogi p{margin:4px 0 0}
 </style>
 </head>
 <body>
@@ -1061,7 +1070,7 @@ function render0(){
   if(view==='story'){storyPage();return}
   if(view==='chat'){chatPage();return}
   if(view==='spring'){springPage();return}
-  if(view==='ship'){shipPage();return}if(view==='cable'){cablePage();return}if(view==='reporter'){reporterPage();return}
+  if(view==='ship'){shipPage();return}if(view==='cable'){cablePage();return}if(view==='reporter'){reporterPage();return}if(view==='ask'){askPage();return}
   if(view==='missions'){main.innerHTML=backW+'<h2 class="sec">The Panda Temple</h2><p class="lede">Chief pins three missions on the temple bell every morning. Finish them all to earn a key!</p>'+missionsHTML()+repBoxHTML();bindBackW();return}
   if(view==='parent'){parentPage();return}
   const left=S.set.bonus-S.bonus.length;bonusBtn.disabled=left<=0;
@@ -1076,7 +1085,7 @@ function render0(){
     else if(!all.length)lead='<div class="msg"><b>Delivery delayed!</b> The paper pandas are napping 💤<br>Check the internet connection.<br><button id="retry">Try again</button></div>';
     else lead=card(all[0],true)+tvHTML()+(all.length>1?`<h2 class="sec">More Panda News</h2><div class="news">${all.slice(1).map(it=>card(it)).join('')}</div>`:'')+
       (S.bonus.length?`<h2 class="sec">Extra! Extra! Bonus Pandas</h2><div class="news">${S.bonus.map(it=>card(it)).join('')}</div>`:'');
-    let extras='';try{extras=funnyPages()+artPageHTML()+diaryHTML()+lettersHTML()}catch(e){window.__showErr&&window.__showErr('front page: '+e.message)}
+    let extras='';try{extras=askBoxHTML()+funnyPages()+artPageHTML()+diaryHTML()+lettersHTML()}catch(e){window.__showErr&&window.__showErr('front page: '+e.message)}
     let top='';try{top=missionsHTML()+scoopHTML()}catch(e){window.__showErr&&window.__showErr('missions: '+e.message)}
     main.innerHTML=`<div class="readbar"><button id="readPaper" class="sayit">🔊 Chief, read me today's paper!</button><button id="aboutBtn" class="sayit">✏️ All about me</button></div>`+top+lead+repBoxHTML()+extras;
     try{setupLetters()}catch(e){window.__showErr&&window.__showErr('letters: '+e.message)}
@@ -2133,6 +2142,72 @@ GAMES.push({id:'spot',kind:'puzzle',name:'Spot the Difference',icon:'👀',desc:
   {id:'colour',kind:'make',name:'Colouring Pages',icon:'🖍️',desc:'Opens the Art Studio colouring book',run:colouring},
   {id:'dress',kind:'make',name:'Dress Up the Editor',icon:'🎩',desc:'Hats, glasses and bow ties for Chief Bamboozle',run:dressUp});
 
+// ================= ASK THE EDITOR: Rishi asks, Claude (as Chief Bamboozle) answers =================
+// Questions go to the doggo-editor helper on Cloudflare, which holds the Claude key. Nothing secret lives in this page.
+const EDITOR_URL='https://doggo-editor.goflywx.workers.dev/ask';
+S.askLog=S.askLog||[];S.askDay=S.askDay||{};
+if(S.set.askOn===undefined)S.set.askOn=false;if(!S.set.askLimit)S.set.askLimit=10;if(!S.set.askMode)S.set.askMode='any';
+const ASKIDEAS=['Why do stars twinkle?','Why is the sky blue?','What is a bank account?','How do airplanes stay up?','Why do cats purr?','How do bees make honey?',
+  'What is inside a volcano?','Why do we have to sleep?','How big is the sun?','Why do pandas eat bamboo?','How does a rainbow happen?','What makes thunder?',
+  'How do fish breathe underwater?','Why is the ocean salty?','What are clouds made of?','How does money grow in a savings account?','Why do leaves change colour?','How far away is the moon?'];
+const q0=id=>document.getElementById(id);
+const askLeft=()=>{const n=S.askDay.d===today?S.askDay.n:0;return Math.max(0,S.set.askLimit-n)};
+const ASKERR={not_setup:"The Editor's desk isn't ready yet. A grown-up needs to finish setting it up.",offline:"Chief can't reach the newsroom right now. Check the internet and try again!",
+  daily_cap:"Chief has answered so many questions today that his paws are tired! Try again tomorrow.",busy:"The newsroom is very busy. Try again in a minute!",
+  bad_key:"Grown-ups: the Editor's Claude key needs checking. See Parent corner.",too_long:"That question is a bit long. Can you ask it in fewer words?",
+  forbidden:"Chief can only answer questions from Rishi's Panda Poke.",timeout:"Chief is taking too long. Try asking again!"};
+function askEditor(q){return new Promise((res,rej)=>{let done=false;const ctl=window.AbortController?new AbortController():null;
+  const t=setTimeout(()=>{if(done)return;done=true;try{ctl&&ctl.abort()}catch(e){}rej('timeout')},25000);
+  fetch(EDITOR_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({q,mode:S.set.askMode,kid:'rishi'}),signal:ctl?ctl.signal:undefined})
+    .then(r=>r.json().then(j=>({ok:r.ok,j})).catch(()=>({ok:false,j:{error:'upstream'}})))
+    .then(({ok,j})=>{if(done)return;done=true;clearTimeout(t);if(ok&&j.a)res(j.a);else rej(j.error||'upstream')})
+    .catch(()=>{if(done)return;done=true;clearTimeout(t);rej('offline')})})}
+function askBoxHTML(){return`<section class="box askbox"><h3>✏️ Ask the Editor</h3><div class="askrow"><img src="${CHIEF}" alt=""><p>Got a question about anything at all? <b>Chief Bamboozle</b> will answer it for you!${S.set.askOn?'':' <small>(A grown-up can switch this on in the Parent corner.)</small>'}</p></div><button data-go="ask" class="go">✏️ Ask a question</button></section>`}
+let askBusy=false,askShown=null;
+function askPage(){const SR=window.SpeechRecognition||window.webkitSpeechRecognition,left=askLeft(),mine=S.askLog.slice().reverse().slice(0,25);
+  const ideas=shuffle(ASKIDEAS.slice()).slice(0,4);
+  main.innerHTML=`<div class="game askpage"><div class="ghead"><button class="abk" id="askback">← Back to the paper</button><h2>Ask the Editor</h2></div>
+    <div class="askdesk box"><div class="askchief"><img src="${CHIEF}" alt="Chief Bamboozle"><p class="bubble">${S.set.askOn?(left?'Jolly good! Ask me anything you wonder about, Rishi. I love a curious mind!':"That's all the questions for today, Rishi! Come back tomorrow with more."):'Ask the Editor is switched off right now. Ask a grown-up to turn it on in the Parent corner!'}</p></div>
+    ${S.set.askOn?`<label class="rl"><span>Dear Editor,</span><textarea id="askq" maxlength="200" placeholder="What do you wonder about?"${left?'':' disabled'}></textarea></label>
+      <div class="askideas">💡 ${ideas.map(i=>`<button data-idea="${esc(i)}"${left?'':' disabled'}>${esc(i)}</button>`).join('')}</div>
+      <div class="rbtns"><button id="askmic"${SR&&left?'':' disabled'}>🎤 Say it</button><button id="askgo" class="go"${left?'':' disabled'}>✏️ Send to the Editor</button></div>
+      <p class="how small" style="text-align:center">${plural(left,'question')} left today.${SR?'':' Typing works on every device; talking needs Safari with the microphone allowed.'}</p>`:''}
+    <div id="askans">${askShown?askCard(askShown):''}</div></div>
+    ${mine.length?`<h2 class="sec">My Questions</h2><div class="mystories">${mine.map(x=>`<details class="box"><summary><b>${esc(x.q)}</b><small>${fmt(x.d)}</small></summary><p class="askA">${esc(x.a)}</p><button class="sayit" data-say="${esc(x.a)}">🔊 Read it to me</button></details>`).join('')}</div>`:''}</div>`;
+  q0('askback').onclick=()=>{askShown=null;view='today';render();scrollTo({top:0})};
+  if(!S.set.askOn)return;
+  const box=document.getElementById('askq'),go=document.getElementById('askgo');
+  main.querySelector('.askideas').onclick=e=>{const b=e.target.closest('[data-idea]');if(b){box.value=b.dataset.idea;box.focus()}};
+  go.onclick=()=>sendAsk(box.value);
+  const mic=document.getElementById('askmic');if(SR&&left)mic.onclick=()=>{try{speechSynthesis.cancel()}catch(e){}const r=new SR();r.lang='en-CA';r.interimResults=false;r.maxAlternatives=1;
+    mic.textContent='👂 Listening…';mic.disabled=true;r.onresult=e=>{box.value=e.results[0][0].transcript};
+    r.onerror=e=>toast(e.error==='not-allowed'?'🎤 The microphone is blocked. A grown-up can allow it in Settings → Safari → Microphone.':"I didn't catch that. Try again!");
+    r.onend=()=>{mic.textContent='🎤 Say it';mic.disabled=false};try{r.start()}catch(e){r.onend()}}}
+function askCard(x){return`<article class="askcard"><p class="kicker">📬 Letters to the Editor</p><p class="askQ">“${esc(x.q)}”<span>— Rishi</span></p>
+  <p class="askA">${esc(x.a).replace(/\n+/g,'<br>')}</p><p class="asksign">— Chief Bamboozle, Editor-in-Chief 🐼</p><button class="sayit" data-say="${esc(x.a)}">🔊 Read it to me again</button></article>`}
+function sendAsk(raw){const q=String(raw||'').replace(/\s+/g,' ').trim(),ans=document.getElementById('askans'),go=document.getElementById('askgo');
+  if(askBusy)return;if(!q){toast('✏️ Type or say your question first!');return}if(!askLeft()){toast("That's all the questions for today!");return}
+  askBusy=true;if(go)go.disabled=true;ans.innerHTML=`<div class="askwait"><span>⌨️</span><p>Chief is typing your answer on his typewriter…</p><i></i><i></i><i></i></div>`;
+  askEditor(q).then(a=>{askBusy=false;S.askDay=S.askDay.d===today?S.askDay:{d:today,n:0};S.askDay.n++;
+    const x={d:today,t:new Date().toTimeString().slice(0,5),q,a};S.askLog.push(x);S.askLog=S.askLog.slice(-150);
+    if(S.askDay.n===1){S.treats+=1;setTimeout(()=>toast('🎋 +1 treat for a curious question!'),600)}save();askShown=x;askPage();
+    try{speak(a)}catch(e){}const c=main.querySelector('.askcard');if(c)c.scrollIntoView({behavior:'smooth',block:'center'})})
+  .catch(err=>{askBusy=false;if(go)go.disabled=false;const m=ASKERR[err]||'Hmm, something went wrong in the newsroom. Try again in a moment!';
+    ans.innerHTML=`<p class="askerr">🐼 ${esc(m)}</p>`;if(err==='bad_key'||err==='not_setup')S.askLastErr={d:today,e:err};save()})}
+function askParentHTML(){const lg=S.askLog.slice().reverse();const opt=(v,t,sel)=>`<option value="${v}"${sel?' selected':''}>${t}</option>`;
+  return`<h3 class="psec">✏️ Ask the Editor</h3><p class="small">Rishi types or says a question and Claude answers as Chief Bamboozle, in simple, kid-safe words. Questions go to the same Cloudflare helper as River's Daily Doggo, which passes them to Claude using your Claude developer key (one setup covers both apps, and the daily cap of 80 questions is shared). Nothing is shared with anyone else. Every question and answer is kept below for you to read.</p>
+  <div class="pgrid"><label class="chk"><input type="checkbox" id="paskon"${S.set.askOn?' checked':''}><span>Let Rishi ask the Editor questions</span><small>Off until you turn it on.</small></label>
+    <label>Questions per day<select id="pasklim">${[3,5,10,15,20].map(n=>opt(n,n,S.set.askLimit==n)).join('')}</select><small>Used today: ${S.askDay.d===today?S.askDay.n:0}.</small></label>
+    <label>Topics<select id="paskmode">${opt('any','Anything kid-friendly',S.set.askMode==='any')}${opt('school','School and science only',S.set.askMode==='school')}</select><small>The Editor always keeps answers gentle and kid-safe, and sends grown-up topics to a grown-up.</small></label></div>
+  <div class="rbtns left"><button id="pasktest">🧪 Test the Editor</button>${lg.length?'<button id="paskclear" class="danger">Clear the question log</button>':''}</div><p class="err" id="paskmsg"></p>
+  ${lg.length?`<details class="asklog"><summary>Rishi's questions (${lg.length})</summary>${lg.map(x=>`<div class="asklogi"><small>${fmt(x.d)}${x.t?' · '+x.t:''}</small><b>${esc(x.q)}</b><p>${esc(x.a)}</p></div>`).join('')}</details>`:'<p class="small">No questions asked yet.</p>'}`}
+function askParentWire(q){q('paskon').onchange=()=>{S.set.askOn=q('paskon').checked;save();toast(S.set.askOn?'✏️ Ask the Editor is on.':'✏️ Ask the Editor is off.')};
+  q('pasklim').onchange=()=>{S.set.askLimit=+q('pasklim').value;save()};q('paskmode').onchange=()=>{S.set.askMode=q('paskmode').value;save()};
+  q('pasktest').onclick=()=>{const m=q('paskmsg');m.textContent='Asking the Editor "Why is the sky blue?"…';
+    askEditor('Why is the sky blue?').then(a=>{m.innerHTML='✅ It works! Chief says: <i>'+esc(a)+'</i>'}).catch(e=>{m.textContent='❌ '+({not_setup:'The helper is running, but the Claude key has not been added yet.',bad_key:'The Claude key was not accepted. Check it was copied fully.',offline:'Could not reach the helper. Check the internet connection.'}[e]||ASKERR[e]||'Something went wrong ('+e+').')})};
+  const c=q('paskclear');if(c)c.onclick=()=>{if(confirm("Clear Rishi's question log? His questions and answers will be removed from this device.")){S.askLog=[];save();parentPage()}}}
+main.addEventListener('click',e=>{const b=e.target.closest('[data-go="ask"]');if(b){endGame();askShown=null;view='ask';render();scrollTo({top:0})}});
+
 // ---- parent corner & screen time
 function parentPage(){
   const used=Math.round(S.time.s/60),[bm,bd]=(S.set.bday||'-').split('-');
@@ -2172,7 +2247,7 @@ function parentPage(){
       <small>Turn off to hide the automatic panda photo feeds (from Wikimedia Commons) and Panda TV. It also switches YouTube music back to the built-in tunes. Pictures already saved in the Scrapbook still load from Wikimedia. Games, puzzles, pets and the funny pages still work.</small></label>
   </div>
   <p class="pstats">Treats: ${S.treats} · Stickers: ${STK.filter(s=>S.stk[s[0]]).length}/${STK.length} · Pets: ${S.pets.length?S.pets.map(p=>esc(p.name)).join(', '):'none adopted yet'} · Letters sent: ${S.letters.length}</p>
-  ${backupHTML()}${(()=>{try{return localStorage.getItem(KEY+'-prev')?'<div class="rbtns left"><button id="pundo">↩️ Undo the last restore</button></div>':''}catch(e){return''}})()}<h3 class="psec">Other</h3>
+  ${askParentHTML()}${backupHTML()}${(()=>{try{return localStorage.getItem(KEY+'-prev')?'<div class="rbtns left"><button id="pundo">↩️ Undo the last restore</button></div>':''}catch(e){return''}})()}<h3 class="psec">Other</h3>
   <h3 class="psec">💰 Money Monsters (the Bank)</h3>
   <p>Update Rishi's portfolio, deposits and missions, and back up his Money Monsters data. Rishi can't see these controls in his Bank. They need the Money Monsters passcode, so they're locked twice.</p>
   <div class="rbtns left"><button id="pmm" class="go">🔒 Open Money Monsters controls</button></div>
@@ -2208,6 +2283,7 @@ function parentPage(){
   q('prbx').onchange=()=>{S.set.roblox=robloxParse(q('prbx').value);save();toast(`🎮 ${S.set.roblox.length} Roblox game${S.set.roblox.length===1?'':'s'} saved`);setTimeout(parentPage,0)};
   q('pyt').onchange=()=>{S.set.yt=q('pyt').checked;save()};
   q('pytx').onchange=()=>{S.set.ytExtra=[...new Set([...q('pytx').value.matchAll(YTID)].map(m=>m[1]))];save();toast(`📺 ${S.set.ytExtra.length} extra Panda TV clip${S.set.ytExtra.length===1?'':'s'} saved`);setTimeout(parentPage,0)};
+  askParentWire(q);
   q('pfd').onchange=()=>{S.set.feeds=q('pfd').checked;save();if(S.set.feeds&&!all.length)start(true).then(()=>{view='parent';render()})};
   q('ptreat').onclick=()=>{S.treats+=5;save();toast('🎋 +5 treats from a grown-up!');parentPage()};
   q('preset').onclick=()=>{q('pconf').innerHTML=`<div class="confirm"><p><b>Are you sure?</b> This clears Rishi's levels, stickers, pets, scrapbook, letters and settings on this device.</p>
