@@ -1458,7 +1458,8 @@ function pinRand(n,abc){abc=abc||'0123456789abcdefghijklmnopqrstuvwxyz';let out=
   try{crypto.getRandomValues(a)}catch(e){for(let i=0;i<n;i++)a[i]=Math.floor(Math.random()*4294967296)}
   for(let i=0;i<n;i++)out+=abc[a[i]%abc.length];return out}
 function pinMake(v){const s=pinRand(12);return{s,h:pinHash(v,s),n:v.length}}
-function pinMigrate(){if(S.set.pin){if(!S.set.pinH&&/^\d{4,8}$/.test(String(S.set.pin)))S.set.pinH=pinMake(String(S.set.pin));delete S.set.pin;save()}}
+// old short codes (4 numbers) are retired: the next visit to the Parent corner goes straight to making a new 6-number code
+function pinMigrate(){let ch=false;if('pin' in S.set){delete S.set.pin;ch=true}if(S.set.pinH&&(S.set.pinH.n||0)<PINLEN){delete S.set.pinH;S.set.pinR=null;S.set.pinReq=0;ch=true}if(ch)save()}
 const pinOk=v=>!!(S.set.pinH&&pinHash(v,S.set.pinH.s)===S.set.pinH.h);
 const pinResetAt=()=>S.set.pinReq?S.set.pinReq+PIN_RESET_DAYS*864e5:0;
 const pinWhen=t=>new Date(t).toLocaleString(undefined,{weekday:'long',month:'long',day:'numeric',hour:'numeric',minute:'2-digit'});
