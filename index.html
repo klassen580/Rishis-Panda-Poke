@@ -2146,7 +2146,7 @@ GAMES.push({id:'spot',kind:'puzzle',name:'Spot the Difference',icon:'👀',desc:
 // Questions go to the doggo-editor helper on Cloudflare, which holds the Claude key. Nothing secret lives in this page.
 const EDITOR_URL='https://doggo-editor.goflywx.workers.dev/ask';
 S.askLog=S.askLog||[];S.askDay=S.askDay||{};
-if(S.set.askOn===undefined)S.set.askOn=false;if(!S.set.askLimit)S.set.askLimit=10;if(!S.set.askMode)S.set.askMode='any';
+if(S.set.askOn===undefined)S.set.askOn=false;if(!S.set.askLimit)S.set.askLimit=10;if(!S.set.askMode)S.set.askMode='any';if(S.set.askMem===undefined)S.set.askMem=true;
 const ASKIDEAS=['Why do stars twinkle?','Why is the sky blue?','What is a bank account?','How do airplanes stay up?','Why do cats purr?','How do bees make honey?',
   'What is inside a volcano?','Why do we have to sleep?','How big is the sun?','Why do pandas eat bamboo?','How does a rainbow happen?','What makes thunder?',
   'How do fish breathe underwater?','Why is the ocean salty?','What are clouds made of?','How does money grow in a savings account?','Why do leaves change colour?','How far away is the moon?'];
@@ -2158,7 +2158,7 @@ const ASKERR={not_setup:"The Editor's desk isn't ready yet. A grown-up needs to 
   forbidden:"Chief can only answer questions from Rishi's Panda Poke.",timeout:"Chief is taking too long. Try asking again!"};
 function askEditor(q){return new Promise((res,rej)=>{let done=false;const ctl=window.AbortController?new AbortController():null;
   const t=setTimeout(()=>{if(done)return;done=true;try{ctl&&ctl.abort()}catch(e){}rej('timeout')},25000);
-  fetch(EDITOR_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({q,mode:S.set.askMode,kid:'rishi'}),signal:ctl?ctl.signal:undefined})
+  fetch(EDITOR_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({q,history:S.set.askMem?S.askLog.filter(x=>x.d===today).slice(-4).map(x=>({q:x.q,a:x.a})):[],mode:S.set.askMode,kid:'rishi'}),signal:ctl?ctl.signal:undefined})
     .then(r=>r.json().then(j=>({ok:r.ok,j})).catch(()=>({ok:false,j:{error:'upstream'}})))
     .then(({ok,j})=>{if(done)return;done=true;clearTimeout(t);if(ok&&j.a)res(j.a);else rej(j.error||'upstream')})
     .catch(()=>{if(done)return;done=true;clearTimeout(t);rej('offline')})})}
@@ -2198,11 +2198,12 @@ function askParentHTML(){const lg=S.askLog.slice().reverse();const opt=(v,t,sel)
   return`<h3 class="psec">✏️ Ask the Editor</h3><p class="small">Rishi types or says a question and Claude answers as Chief Bamboozle, in simple, kid-safe words. Questions go to the same Cloudflare helper as River's Daily Doggo, which passes them to Claude using your Claude developer key (one setup covers both apps, and the daily cap of 80 questions is shared). Nothing is shared with anyone else. Every question and answer is kept below for you to read.</p>
   <div class="pgrid"><label class="chk"><input type="checkbox" id="paskon"${S.set.askOn?' checked':''}><span>Let Rishi ask the Editor questions</span><small>Off until you turn it on.</small></label>
     <label>Questions per day<select id="pasklim">${[3,5,10,15,20].map(n=>opt(n,n,S.set.askLimit==n)).join('')}</select><small>Used today: ${S.askDay.d===today?S.askDay.n:0}.</small></label>
-    <label>Topics<select id="paskmode">${opt('any','Anything kid-friendly',S.set.askMode==='any')}${opt('school','School and science only',S.set.askMode==='school')}</select><small>The Editor always keeps answers gentle and kid-safe, and sends grown-up topics to a grown-up.</small></label></div>
+    <label>Topics<select id="paskmode">${opt('any','Anything kid-friendly',S.set.askMode==='any')}${opt('school','School and science only',S.set.askMode==='school')}</select><small>The Editor always keeps answers gentle and kid-safe, and sends grown-up topics to a grown-up.</small></label>
+    <label class="chk"><input type="checkbox" id="paskmem"${S.set.askMem?' checked':''}><span>Chief remembers today's questions</span><small>He sees his last few questions from today, so follow-ups like "tell me more" work. He starts fresh every morning.</small></label></div>
   <div class="rbtns left"><button id="pasktest">🧪 Test the Editor</button>${lg.length?'<button id="paskclear" class="danger">Clear the question log</button>':''}</div><p class="err" id="paskmsg"></p>
   ${lg.length?`<details class="asklog"><summary>Rishi's questions (${lg.length})</summary>${lg.map(x=>`<div class="asklogi"><small>${fmt(x.d)}${x.t?' · '+x.t:''}</small><b>${esc(x.q)}</b><p>${esc(x.a)}</p></div>`).join('')}</details>`:'<p class="small">No questions asked yet.</p>'}`}
 function askParentWire(q){q('paskon').onchange=()=>{S.set.askOn=q('paskon').checked;save();toast(S.set.askOn?'✏️ Ask the Editor is on.':'✏️ Ask the Editor is off.')};
-  q('pasklim').onchange=()=>{S.set.askLimit=+q('pasklim').value;save()};q('paskmode').onchange=()=>{S.set.askMode=q('paskmode').value;save()};
+  q('pasklim').onchange=()=>{S.set.askLimit=+q('pasklim').value;save()};q('paskmode').onchange=()=>{S.set.askMode=q('paskmode').value;save()};q('paskmem').onchange=()=>{S.set.askMem=q('paskmem').checked;save()};
   q('pasktest').onclick=()=>{const m=q('paskmsg');m.textContent='Asking the Editor "Why is the sky blue?"…';
     askEditor('Why is the sky blue?').then(a=>{m.innerHTML='✅ It works! Chief says: <i>'+esc(a)+'</i>'}).catch(e=>{m.textContent='❌ '+({not_setup:'The helper is running, but the Claude key has not been added yet.',bad_key:'The Claude key was not accepted. Check it was copied fully.',offline:'Could not reach the helper. Check the internet connection.'}[e]||ASKERR[e]||'Something went wrong ('+e+').')})};
   const c=q('paskclear');if(c)c.onclick=()=>{if(confirm("Clear Rishi's question log? His questions and answers will be removed from this device.")){S.askLog=[];save();parentPage()}}}
