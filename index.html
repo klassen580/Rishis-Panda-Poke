@@ -750,6 +750,11 @@ body.onbreak .musicbtn{display:none}
 .askQ span{display:block;font-size:15px;font-style:normal;color:var(--muted);margin-top:4px}.askA{font-size:20px;line-height:1.55;margin:0 0 8px}.asksign{text-align:right;font-style:italic;margin:0 0 10px}
 .askerr{background:#fde2ec;border:2px solid var(--ink);padding:10px 14px;font-size:18px;margin-top:12px}
 .asklog{margin-top:8px}.asklog summary{cursor:pointer;font-weight:700}.asklogi{border-bottom:1px dashed var(--muted);padding:8px 0}.asklogi small{display:block;color:var(--muted)}.asklogi p{margin:4px 0 0}
+.pindots{display:flex;gap:16px;justify-content:center;margin:10px 0 0}.pindots i{width:20px;height:20px;border-radius:50%;border:3px solid var(--ink);display:block}.pindots i.on{background:var(--ink)}
+.pinpad{display:grid;grid-template-columns:repeat(3,76px);gap:12px;justify-content:center;margin-top:6px}.pinpad button{font-size:28px;font-weight:900;height:64px;padding:0}
+.pinshuf{text-align:center;margin:8px 0 0;color:var(--muted)}.pinrec{font:900 34px/1.2 ui-monospace,Menlo,monospace;letter-spacing:4px;text-align:center;border:3px dashed var(--ink);padding:12px;margin:10px 0;background:#fffaf0}
+#grec{width:100%;font:700 24px ui-monospace,Menlo,monospace;letter-spacing:3px;text-align:center;border:2px solid var(--ink);padding:10px;text-transform:uppercase}
+.pinnote{background:#fff3c4;border-color:#b8860b}.pinnote p{margin:0}
 </style>
 </head>
 <body>
@@ -1085,7 +1090,7 @@ function render0(){
     else if(!all.length)lead='<div class="msg"><b>Delivery delayed!</b> The paper pandas are napping 💤<br>Check the internet connection.<br><button id="retry">Try again</button></div>';
     else lead=card(all[0],true)+tvHTML()+(all.length>1?`<h2 class="sec">More Panda News</h2><div class="news">${all.slice(1).map(it=>card(it)).join('')}</div>`:'')+
       (S.bonus.length?`<h2 class="sec">Extra! Extra! Bonus Pandas</h2><div class="news">${S.bonus.map(it=>card(it)).join('')}</div>`:'');
-    let extras='';try{extras=askBoxHTML()+funnyPages()+artPageHTML()+diaryHTML()+lettersHTML()}catch(e){window.__showErr&&window.__showErr('front page: '+e.message)}
+    let extras='';try{extras=pinNoticeHTML()+askBoxHTML()+funnyPages()+artPageHTML()+diaryHTML()+lettersHTML()}catch(e){window.__showErr&&window.__showErr('front page: '+e.message)}
     let top='';try{top=missionsHTML()+scoopHTML()}catch(e){window.__showErr&&window.__showErr('missions: '+e.message)}
     main.innerHTML=`<div class="readbar"><button id="readPaper" class="sayit">🔊 Chief, read me today's paper!</button><button id="aboutBtn" class="sayit">✏️ All about me</button></div>`+top+lead+repBoxHTML()+extras;
     try{setupLetters()}catch(e){window.__showErr&&window.__showErr('letters: '+e.message)}
@@ -1443,13 +1448,79 @@ function closeModal(){modalEl.hidden=true;modalEl.innerHTML='';const b=modalBack
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!modalEl.hidden&&!onBreak){e.preventDefault();closeModal()}
   if(e.key==='Tab'&&!modalEl.hidden){const fs=[...modalEl.querySelectorAll('button,input,textarea,select,a[href],[tabindex="0"]')].filter(x=>!x.disabled);if(!fs.length)return;
     const a=fs[0],z=fs[fs.length-1];if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus()}else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus()}}});
-function gate(then,cancel){const a=12+rnd(8),b=4+rnd(6);
-  modal(`<h3>Grown-ups only</h3><p>What is ${a} × ${b}?</p><input id="gans" type="number" inputmode="numeric" autocomplete="off" aria-label="Answer">
-    <p class="err" id="gerr"></p><div class="rbtns"><button id="gok">Enter</button><button id="gx" class="plain">Cancel</button></div>`);
-  const inp=document.getElementById('gans');inp.focus();
-  const ok=()=>{if(+inp.value===a*b){closeModal();then()}else document.getElementById('gerr').textContent='Not quite. Ask a grown-up!'};
-  document.getElementById('gok').onclick=ok;inp.onkeydown=e=>{if(e.key==='Enter')ok()};
+// ---- parent code: 6 numbers, saved only as a scrambled fingerprint (never the code itself)
+const PINLEN=6,PIN_RESET_DAYS=3;
+function pinHash(v,salt){const s=salt+':'+v;let h1=0xdeadbeef^s.length,h2=0x41c6ce57^s.length;
+  for(let r=0;r<3000;r++){for(let i=0;i<s.length;i++){const c=s.charCodeAt(i);h1=Math.imul(h1^c,2654435761);h2=Math.imul(h2^c,1597334677)}
+    h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909)}
+  return(h2>>>0).toString(16).padStart(8,'0')+(h1>>>0).toString(16).padStart(8,'0')}
+function pinRand(n,abc){abc=abc||'0123456789abcdefghijklmnopqrstuvwxyz';let out='';const a=new Uint32Array(n);
+  try{crypto.getRandomValues(a)}catch(e){for(let i=0;i<n;i++)a[i]=Math.floor(Math.random()*4294967296)}
+  for(let i=0;i<n;i++)out+=abc[a[i]%abc.length];return out}
+function pinMake(v){const s=pinRand(12);return{s,h:pinHash(v,s),n:v.length}}
+function pinMigrate(){if(S.set.pin){if(!S.set.pinH&&/^\d{4,8}$/.test(String(S.set.pin)))S.set.pinH=pinMake(String(S.set.pin));delete S.set.pin;save()}}
+const pinOk=v=>!!(S.set.pinH&&pinHash(v,S.set.pinH.s)===S.set.pinH.h);
+const pinResetAt=()=>S.set.pinReq?S.set.pinReq+PIN_RESET_DAYS*864e5:0;
+const pinWhen=t=>new Date(t).toLocaleString(undefined,{weekday:'long',month:'long',day:'numeric',hour:'numeric',minute:'2-digit'});
+function pinNoticeHTML(){if(!S.set.pinReq)return'';return`<section class="box pinnote"><p>🔒 <b>Grown-ups:</b> someone asked to reset the parent code. It will reset on <b>${pinWhen(pinResetAt())}</b>. If that wasn't you, open the Parent corner and type your code to cancel it.</p></section>`}
+let gateFails=0,gateLock=0;
+function pinPad(title,msg,len,done,cancel,extra){let v='';
+  const keys=shuffle([0,1,2,3,4,5,6,7,8,9]);
+  modal(`<h3>${title}</h3><p id="gmsg">${msg}</p><div class="pindots" id="gdots"></div><p class="err" id="gerr"></p>
+    <div class="pinpad">${keys.slice(0,9).map(n=>`<button data-k="${n}">${n}</button>`).join('')}<button data-k="x" class="plain" aria-label="Delete">⌫</button><button data-k="${keys[9]}">${keys[9]}</button><button data-k="ok" aria-label="Enter">✓</button></div>
+    <p class="small pinshuf">The numbers move around every time, so nobody can learn the code by watching.</p>
+    <div class="rbtns">${extra||''}<button id="gx" class="plain">Cancel</button></div>`);
+  const dots=()=>{document.getElementById('gdots').innerHTML=Array.from({length:len},(_,i)=>`<i class="${i<v.length?'on':''}"></i>`).join('')};dots();
+  const api={err:t=>{document.getElementById('gerr').textContent=t},msg:t=>{document.getElementById('gmsg').innerHTML=t},clear:()=>{v='';dots()}};
+  modalEl.querySelector('.pinpad').onclick=e=>{const k=e.target.closest('button');if(!k)return;const d=k.dataset.k;
+    if(d==='x')v=v.slice(0,-1);else if(d==='ok'){if(v.length===len)done(v,api);return}else if(v.length<len)v+=d;
+    dots();api.err('');if(v.length===len)setTimeout(()=>{if(v.length===len)done(v,api)},150)};
+  document.getElementById('gx').onclick=()=>{closeModal();if(cancel)cancel()};return api}
+function pinRecovery(then){const code=pinRand(8,'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'),show=code.slice(0,4)+'-'+code.slice(4);
+  S.set.pinR=pinMake(code);save();
+  modal(`<h3>🔑 Your recovery code</h3><p>If you ever forget the parent code, this code lets you make a new one straight away.</p>
+    <p class="pinrec">${show}</p><p class="small">Write it down or save it on <b>your own phone</b> (not this device), somewhere the kids can't see it. It won't be shown again.</p>
+    <div class="rbtns"><button id="grok" class="go">I've saved it</button></div>`);
+  document.getElementById('grok').onclick=()=>{closeModal();if(then)then()}}
+function setPin(then,cancel){let first='';
+  pinPad('Make a parent code','Choose 6 numbers that only grown-ups know. Avoid easy ones like birthdays or 123456.',PINLEN,(v,api)=>{
+    if(!first){if(/^(\d)\1+$/.test(v)||'0123456789'.includes(v)||'9876543210'.includes(v)){api.clear();api.err('That one is too easy to guess. Try another.');return}
+      first=v;api.clear();api.msg('Type the same 6 numbers again to check them.');return}
+    if(v!==first){first='';api.clear();api.msg('Choose 6 numbers that only grown-ups know.');api.err("Those didn't match. Let's start again.");return}
+    S.set.pinH=pinMake(v);delete S.set.pin;S.set.pinReq=0;S.set.pinF=0;S.set.pinL=0;save();toast('🔒 Parent code saved');pinRecovery(then)},cancel)}
+function pinUpgrade(then){
+  modal(`<h3>🔒 A stronger parent code</h3><p>Parent codes now have <b>6 numbers</b> and a recovery code, so they're much harder for clever kids to crack. Make your new code now?</p>
+    <div class="rbtns"><button id="gup" class="go">Make a new code</button><button id="glater" class="plain">Not now</button></div>`);
+  document.getElementById('gup').onclick=()=>setPin(then,then);document.getElementById('glater').onclick=()=>{closeModal();then()}}
+function forgotPin(then,cancel){const req=S.set.pinReq;
+  modal(`<h3>Forgot the parent code?</h3>${S.set.pinR?`<p>Type the recovery code you saved when you made the parent code.</p>
+    <input id="grec" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXXX-XXXX" aria-label="Recovery code"><p class="err" id="gerr"></p>
+    <div class="rbtns"><button id="gok" class="go">Use recovery code</button></div>`:''}
+    <p class="small">${req?`A reset is already on the way. The code will reset on <b>${pinWhen(pinResetAt())}</b>.`:`Lost ${S.set.pinR?'that too':'it'}? For safety, the code can reset itself after ${PIN_RESET_DAYS} days. A notice shows on the front page until then, and typing the right code cancels it.`}</p>
+    <div class="rbtns">${req?'':`<button id="greq">Start the ${PIN_RESET_DAYS}-day reset</button>`}<button id="gx" class="plain">Cancel</button></div>`);
+  const ok=document.getElementById('gok');if(ok){const inp=document.getElementById('grec');
+    const go=()=>{const wait=Math.ceil(((S.set.pinL||0)-Date.now())/1000);if(wait>0){document.getElementById('gerr').textContent='Too many tries. Wait '+pinWait(wait)+'.';return}
+      const c=inp.value.toUpperCase().replace(/[^A-Z0-9]/g,'');if(pinHash(c,S.set.pinR.s)===S.set.pinR.h){S.set.pinF=0;save();closeModal();setPin(then,cancel)}else{pinFail();document.getElementById('gerr').textContent="That's not the recovery code."}};
+    ok.onclick=go;inp.onkeydown=e=>{if(e.key==='Enter')go()}}
+  const rq=document.getElementById('greq');if(rq)rq.onclick=()=>{S.set.pinReq=Date.now();save();closeModal();toast('🔒 The parent code will reset in '+PIN_RESET_DAYS+' days.');if(cancel)cancel();if(view==='today')render()};
   document.getElementById('gx').onclick=()=>{closeModal();if(cancel)cancel()}}
+const pinWait=s=>s>=120?Math.ceil(s/60)+' minutes':s+' seconds';
+function pinFail(){S.set.pinF=(S.set.pinF||0)+1;const f=S.set.pinF;if(f>=3)S.set.pinL=Date.now()+(f>=9?30*60e3:f>=6?5*60e3:60e3);save()}
+function gate(then,cancel){pinMigrate();
+  if(!S.set.pinH){setPin(then,cancel);return}
+  if(S.set.pinReq&&Date.now()>=pinResetAt()){delete S.set.pinH;S.set.pinR=null;S.set.pinReq=0;save();
+    modal(`<h3>🔒 Parent code reset</h3><p>The ${PIN_RESET_DAYS}-day reset is finished. Make a new parent code now.</p><div class="rbtns"><button id="gnew" class="go">Make a new code</button><button id="gx" class="plain">Cancel</button></div>`);
+    document.getElementById('gnew').onclick=()=>setPin(then,cancel);document.getElementById('gx').onclick=()=>{closeModal();if(cancel)cancel()};return}
+  const n=S.set.pinH.n||PINLEN;
+  pinPad('Grown-ups only','Type the parent code.',n,(v,api)=>{
+    const wait=Math.ceil(((S.set.pinL||0)-Date.now())/1000);
+    if(wait>0){api.clear();api.err('Too many tries. Wait '+pinWait(wait)+'.');return}
+    if(pinOk(v)){const had=S.set.pinReq;S.set.pinF=0;S.set.pinL=0;S.set.pinReq=0;save();closeModal();if(had)toast('🔒 The parent code reset was cancelled.');
+      if(n<PINLEN||!S.set.pinR)pinUpgrade(then);else then();return}
+    pinFail();api.clear();const w=Math.ceil(((S.set.pinL||0)-Date.now())/1000);
+    api.err(w>0?'Too many tries. Wait '+pinWait(w)+'.':'Not quite. Ask a grown-up!')},
+    cancel,'<button id="gforgot" class="plain">Forgot code?</button>');
+  document.getElementById('gforgot').onclick=()=>forgotPin(then,cancel)}
 
 // ---- holiday & birthday editions
 function edition(){const md=today.slice(5);
@@ -2253,7 +2324,7 @@ function parentPage(){
   <p>Update Rishi's portfolio, deposits and missions, and back up his Money Monsters data. Rishi can't see these controls in his Bank. They need the Money Monsters passcode, so they're locked twice.</p>
   <div class="rbtns left"><button id="pmm" class="go">🔒 Open Money Monsters controls</button></div>
   <p class="small"><b>Note:</b> The bank vault code is a casual gate to keep little fingers out, not real security. Money Monsters keeps its own saved data and its own Parent Zone PIN, separate from this app's backup.</p>
-  <div class="rbtns left"><button id="pvault">🏦 Reset Rishi's bank vault code</button><button id="ptreat">Give Rishi 5 treats</button><button id="preset" class="danger">Reset all progress…</button></div><div id="pconf"></div></div>`;
+  <div class="rbtns left"><button id="ppin">🔒 Change parent code</button><button id="pvault">🏦 Reset Rishi's bank vault code</button><button id="ptreat">Give Rishi 5 treats</button><button id="preset" class="danger">Reset all progress…</button></div><div id="pconf"></div></div>`;
   const q=id=>document.getElementById(id);
   const setB=()=>{S.set.bday=q('pbm').value&&q('pbd').value?q('pbm').value+'-'+q('pbd').value:'';S.bdaySetByParent=true;save();bdayBox()};
   q('pbm').onchange=setB;q('pbd').onchange=setB;
@@ -2286,6 +2357,7 @@ function parentPage(){
   q('pytx').onchange=()=>{S.set.ytExtra=[...new Set([...q('pytx').value.matchAll(YTID)].map(m=>m[1]))];save();toast(`📺 ${S.set.ytExtra.length} extra Panda TV clip${S.set.ytExtra.length===1?'':'s'} saved`);setTimeout(parentPage,0)};
   askParentWire(q);
   q('pfd').onchange=()=>{S.set.feeds=q('pfd').checked;save();if(S.set.feeds&&!all.length)start(true).then(()=>{view='parent';render()})};
+  q('ppin').onclick=()=>setPin(()=>{view='parent';render()},()=>{view='parent';render()});
   q('ptreat').onclick=()=>{S.treats+=5;save();toast('🎋 +5 treats from a grown-up!');parentPage()};
   q('preset').onclick=()=>{q('pconf').innerHTML=`<div class="confirm"><p><b>Are you sure?</b> This clears Rishi's levels, stickers, pets, scrapbook, letters and settings on this device.</p>
     <div class="rbtns left"><button id="pyes" class="danger">Yes, reset everything</button><button id="pno">Cancel</button></div></div>`;
