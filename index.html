@@ -755,6 +755,12 @@ body.onbreak .musicbtn{display:none}
 .pinshuf{text-align:center;margin:8px 0 0;color:var(--muted)}.pinrec{font:900 34px/1.2 ui-monospace,Menlo,monospace;letter-spacing:4px;text-align:center;border:3px dashed var(--ink);padding:12px;margin:10px 0;background:#fffaf0}
 #grec{width:100%;font:700 24px ui-monospace,Menlo,monospace;letter-spacing:3px;text-align:center;border:2px solid var(--ink);padding:10px;text-transform:uppercase}
 .pinnote{background:#fff3c4;border-color:#b8860b}.pinnote p{margin:0}
+.countdowns{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin:4px 0 22px}#cdtop:empty{display:none}
+.cd{border:2px solid var(--ink);box-shadow:4px 4px 0 var(--ink);padding:10px 12px;text-align:center;position:relative;background:var(--card)}
+.cd .cdi{font-size:34px;display:block;line-height:1.1}.cd b{font-family:'Playfair Display',Georgia,serif;font-weight:900;font-size:44px;line-height:1;color:var(--accent);display:block}
+.cd p{margin:4px 0 0;font-size:16px;line-height:1.3}.cd .cdt{font-weight:900;font-size:18px}
+.cd.bday{background:#fde2ec}.cd.xmas{background:#e1efdc}.cd.xmas b{color:#2f6b3f}.cd.trip{background:#d9f1f2}.cd.trip b{color:#1b7a8a}
+#cdowns,#bdaybox{display:none!important}
 </style>
 </head>
 <body>
@@ -776,6 +782,7 @@ body.onbreak .musicbtn{display:none}
   <button id="tBank">🏦 Bank</button>
   <button id="bonus">Extra! Bonus panda</button>
 </nav>
+<div id="cdtop" class="wrap"></div>
 <div class="page wrap">
   <main id="main"><div class="msg">Hot off the press… fetching today's pandas!</div></main>
   <aside class="side">
@@ -2546,7 +2553,7 @@ async function updateWeather(){const tw=S.set.town;if(!tw||(S.wx&&S.wx.d===today
     const line=wxLine(S.wx,tw.name);document.getElementById('weather').textContent=line;wxKind=kindOfWx(line);if(view==='pet')render()}catch(e){}}
 updateWeather();
 
-function render(){render0();try{musicSync()}catch(e){}try{placeGolden();checkBadges()}catch(e){window.__showErr&&window.__showErr('extras: '+e.message)}}
+function render(){render0();try{const c=document.getElementById('cdtop');c.innerHTML=view==='today'?cdTopHTML():''}catch(e){}try{musicSync()}catch(e){}try{placeGolden();checkBadges()}catch(e){window.__showErr&&window.__showErr('extras: '+e.message)}}
 
 // ================= RISHI'S ART STUDIO =================
 const LINEART={"happy": "images/lineart-happy.png", "sad": "images/lineart-sad.png", "mega": "images/lineart-mega.png", "princess": "images/lineart-princess.png"};
@@ -3043,11 +3050,20 @@ function bdayBox(){const box=document.getElementById('bdaybox'),b=bdayInfo();if(
     <div class="bdbar" aria-label="${pct}% of the way there"><i style="width:${pct}%"></i><span>🎂</span></div><p class="bdmsg">${msg}</p>`;
   if(S.bdToast!==today&&([100,50,30,10].includes(b.days)||b.days<=7)){S.bdToast=today;save();setTimeout(()=>toast(`🎂 ${b.days===1?'Just 1 more sleep':b.days+' more sleeps'} until Rishi's birthday!`),4200)}}
 bdayBox();
+// ---- countdowns at the top of the front page
+function cdTopHTML(){const sl=n=>`sleep${n===1?'':'s'}`,cls=c=>c.id==='xmas'?'xmas':c.id==='utrip'||/trip|beach|holiday|vacation/i.test(c.t)?'trip':'other';
+  const card=(k,ic,n,txt,td)=>`<div class="cd ${k}"><span class="cdi">${ic}</span>${td?`<p class="cdt">${td}</p>`:`<b>${n}</b><p>${sl(n)} ${txt}</p>`}</div>`;
+  const cards=cdList().map(c=>card(cls(c),c.icon,c.days,`until ${c.id==='xmas'?'Christmas':c.sub}!${c.id==='xmas'&&c.days<=24&&c.days>0?' 🎅':''}`,c.days===0?c.today:''));
+  const b=bdayInfo();if(b){const lab=b.next.toLocaleDateString(undefined,{month:'long',day:'numeric'});cards.push(card('bday','🎂',b.days,`until Rishi's birthday on ${lab}!${b.days<=7?' 🎈':''}`,b.days===0?"Today is Rishi's birthday! Happy birthday from everyone at the paper! 🎉":''))}
+  return cards.length?`<div class="countdowns">${cards.join('')}</div>`:''}
 // ---- temporary countdowns (they disappear the day after the event)
+const TRIPDAY='2026-12-19';
 function xmasDate(){const y=+today.slice(0,4);return today>y+'-12-25'?(y+1)+'-12-25':y+'-12-25'}
 function COUNTDOWNSf(){const xd=xmasDate(),xf=new Date(xd+'T12:00');xf.setDate(xf.getDate()-34);
   return[{id:'xmas',date:xd,icon:'🎄',t:'Christmas Countdown',sub:'Christmas Day',say:'Christmas',today:'Merry Christmas, Rishi! 🎁',
     msgs:[[1,"Santa is on his way tonight! 🎅"],[7,'So close! Have you been good? 🎁'],[30,'Time to deck the halls! ✨'],[999,'Pandas are making their wish lists!']],bar:'#2e7d32,#e53935',from:xf.toISOString().slice(0,10),hideOver:34}]
+  .concat(TRIPDAY>=today&&!(S.set.cds||[]).some(c=>c&&c.date===TRIPDAY)?[{id:'utrip',date:TRIPDAY,icon:'🏝️',t:'Caribbean Trip',sub:'the Caribbean trip',say:'the Caribbean trip',today:'Today is the day! Have an amazing trip to the Caribbean! ☀️🌊',
+    msgs:[[1,'Just one more sleep! 🌟'],[7,'Time to pack! 🧳'],[30,'Sunshine is coming! ☀️'],[999,'Beaches and sunshine ahead!']],bar:'#4fc3f7,#b3ecff',from:'2026-11-01'}]:[])
   .concat((S.set.cds||[]).filter(c=>c&&/^\d{4}-\d{2}-\d{2}$/.test(c.date)).map((c,i)=>({id:'u'+i,date:c.date,icon:c.icon||'⭐',t:esc(c.t),sub:esc(c.t),say:esc(c.t),today:`Today is the big day: ${esc(c.t)}! 🎉`,
     msgs:[[1,'Just one more sleep! 🌟'],[7,'Almost here! ✨'],[30,'Getting closer every day! ☀️'],[999,'Something special is coming!']],bar:'#4fc3f7,#b3ecff',from:c.from||today})))}
 function cdList(){const now=new Date(today+'T12:00');return COUNTDOWNSf().map(c=>{const d=Math.round((new Date(c.date+'T12:00')-now)/864e5),span=Math.max(1,Math.round((new Date(c.date+'T12:00')-new Date(c.from+'T12:00'))/864e5));return Object.assign({},c,{days:d,span})}).filter(c=>c.days>=0&&!(c.hideOver&&c.days>c.hideOver)).sort((a,b)=>a.days-b.days)}
