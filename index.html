@@ -761,6 +761,7 @@ body.onbreak .musicbtn{display:none}
 .cd p{margin:4px 0 0;font-size:16px;line-height:1.3}.cd .cdt{font-weight:900;font-size:18px}
 .cd.bday{background:#fde2ec}.cd.xmas{background:#e1efdc}.cd.xmas b{color:#2f6b3f}.cd.trip{background:#d9f1f2}.cd.trip b{color:#1b7a8a}
 #cdowns,#bdaybox{display:none!important}
+nav #tAsk{background:#f3d36b;color:#1f1a14;border:2px solid var(--ink);font-weight:900}nav #tAsk.on{background:#fff3c4;outline:3px solid var(--accent)}
 </style>
 </head>
 <body>
@@ -780,6 +781,7 @@ body.onbreak .musicbtn{display:none}
   <button id="tFavs">Scrapbook</button>
   <button id="tFame">🏆 Hall of Fame</button>
   <button id="tBank">🏦 Bank</button>
+  <button id="tAsk" class="askbtn">✏️ Ask the Editor</button>
   <button id="bonus">Extra! Bonus panda</button>
 </nav>
 <div id="cdtop" class="wrap"></div>
@@ -1064,7 +1066,7 @@ const main=document.getElementById('main'),bonusBtn=document.getElementById('bon
 let view='today',all=[];
 S.bonus=S.bonusDay===today?S.bonus||[]:[];S.bonusDay=today;
 
-const TABS={world:'tWorld',today:'tToday',pet:'tPet',album:'tAlbum',art:'tArt',games:'tGames',favs:'tFavs',fame:'tFame',bank:'tBank'};
+const TABS={world:'tWorld',today:'tToday',pet:'tPet',album:'tAlbum',art:'tArt',games:'tGames',favs:'tFavs',fame:'tFame',bank:'tBank',ask:'tAsk'};
 function render0(){
   document.body.dataset.view=view;
   {const bv=document.getElementById('bankview'),pg=document.querySelector('.page');if(bv)bv.hidden=view!=='bank';if(pg)pg.hidden=view==='bank';if(view!=='bank'){bankOpen=false;clearTimeout(vaultT)}}
