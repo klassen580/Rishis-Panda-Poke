@@ -762,6 +762,10 @@ body.onbreak .musicbtn{display:none}
 .cd.bday{background:#fde2ec}.cd.xmas{background:#e1efdc}.cd.xmas b{color:#2f6b3f}.cd.trip{background:#d9f1f2}.cd.trip b{color:#1b7a8a}
 #cdowns,#bdaybox{display:none!important}
 nav #tAsk{background:#f3d36b;color:#1f1a14;border:2px solid var(--ink);font-weight:900}nav #tAsk.on{background:#fff3c4;outline:3px solid var(--accent)}
+.xhcard{font:inherit;color:var(--ink);cursor:pointer;background:linear-gradient(135deg,#fde2e2,#e1efdc)!important}.xhcard b{color:#b3261e!important;letter-spacing:2px}
+.xhint{text-align:center}.xhtop{font-size:44px;line-height:1.1}.xhint h3{font-size:28px;margin:6px 0 10px;color:#b3261e}
+.xhtxt{font-size:21px;line-height:1.45;margin:0 0 14px}.xhslots{display:flex;justify-content:center;gap:8px;margin:6px 0 12px}
+.xhslots i{width:44px;height:52px;border:3px solid var(--ink);border-radius:8px;background:#fff8e7;font:900 26px/46px Georgia,serif;font-style:normal;color:#2f6b3f;box-shadow:3px 3px 0 var(--ink)}
 </style>
 </head>
 <body>
@@ -2290,6 +2294,21 @@ function askParentWire(q){q('paskon').onchange=()=>{S.set.askOn=q('paskon').chec
   const c=q('paskclear');if(c)c.onclick=()=>{if(confirm("Clear Rishi's question log? His questions and answers will be removed from this device.")){S.askLog=[];save();parentPage()}}}
 main.addEventListener('click',e=>{const b=e.target.closest('[data-go="ask"]');if(b){endGame();askShown=null;view='ask';render();scrollTo({top:0})}});
 
+// ---- Christmas present hint: pops up once a day until Christmas, and a 🎁 card on the front page shows it again
+const XHINT={until:'2026-12-25',text:"Someone you've known since you were little will be around to see your present. You'd recognize him just from his shadow. The present has 5 letters."};
+const xhintOn=()=>today<=XHINT.until;
+function xhintSleeps(){const d=new Date(XHINT.until+'T00:00:00'),t=new Date(today+'T00:00:00');return Math.round((d-t)/864e5)}
+function xhintCardHTML(){return xhintOn()?`<button class="cd xhcard" data-xhint><span class="cdi">🎁</span><b>?????</b><p>Secret present hint! Tap to read it.</p></button>`:''}
+function showXHint(){const n=xhintSleeps();
+  modal(`<div class="xhint"><div class="xhtop" aria-hidden="true">🎄 🎁 🎄</div><h3>Secret Present Hint!</h3><p class="xhtxt">${XHINT.text}</p>
+    <div class="xhslots" aria-label="5 letters">${'<i>?</i>'.repeat(5)}</div>
+    <p class="small">${n>0?`Can you guess it? Only ${n} sleep${n===1?'':'s'} until Christmas!`:'Merry Christmas! 🎅 Time to find out!'}</p>
+    <div class="rbtns"><button id="xhsay">🔊 Read it to me</button><button id="xhok" class="go">I'm thinking… 🤔</button></div></div>`);
+  document.getElementById('xhok').onclick=closeModal;document.getElementById('xhsay').onclick=()=>speak('Secret present hint! '+XHINT.text)}
+document.addEventListener('click',e=>{if(e.target.closest('[data-xhint]'))showXHint()});
+(function xhintAuto(){if(!xhintOn()||S.xhintDay===today)return;let tries=0;
+  const t=setInterval(()=>{tries++;if(tries>120||S.xhintDay===today){clearInterval(t);return}
+    if(!modalEl.hidden||view!=='today'||document.hidden)return;clearInterval(t);S.xhintDay=today;save();showXHint()},1000)})();
 // ---- parent corner & screen time
 function parentPage(){
   const used=Math.round(S.time.s/60),[bm,bd]=(S.set.bday||'-').split('-');
@@ -2558,7 +2577,7 @@ async function updateWeather(){const tw=S.set.town;if(!tw||(S.wx&&S.wx.d===today
     const line=wxLine(S.wx,tw.name);document.getElementById('weather').textContent=line;wxKind=kindOfWx(line);if(view==='pet')render()}catch(e){}}
 updateWeather();
 
-function render(){render0();try{const c=document.getElementById('cdtop');c.innerHTML=view==='today'?cdTopHTML():''}catch(e){}try{musicSync()}catch(e){}try{placeGolden();checkBadges()}catch(e){window.__showErr&&window.__showErr('extras: '+e.message)}}
+function render(){render0();try{const c=document.getElementById('cdtop');c.innerHTML=view==='today'?(xhintOn()?(cdTopHTML()||'<div class="countdowns"></div>').replace('<div class="countdowns">','<div class="countdowns">'+xhintCardHTML()):cdTopHTML()):''}catch(e){}try{musicSync()}catch(e){}try{placeGolden();checkBadges()}catch(e){window.__showErr&&window.__showErr('extras: '+e.message)}}
 
 // ================= RISHI'S ART STUDIO =================
 const LINEART={"happy": "images/lineart-happy.png", "sad": "images/lineart-sad.png", "mega": "images/lineart-mega.png", "princess": "images/lineart-princess.png"};
