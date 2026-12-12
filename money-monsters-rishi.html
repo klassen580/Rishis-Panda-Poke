@@ -365,6 +365,14 @@ for(const t of ['VFV','VSP','ZSP','XUS','XSP','HXS','ZUE','VOO','SPY','IVV','SPL
 for(const t of ['XQQ','ZQQ','ZNQ','HXQ','QQC','QQQ','QQQM'])companyCatalog[t]=NDX100;
 for(const t of ['XIC','VCN','ZCN','HXCN'])companyCatalog[t]=TSX;
 for(const t of ['VUN','XUU','VTI','ITOT'])companyCatalog[t]=scaleMix(SP500,0.86);
+// Added Dec 2026 (sample weights from public fund data, about mid/late 2026). Bond and cash funds lend money instead of owning shares, so their "companies" are the borrowers.
+const EAFEMIX=[['ASML (chip machines)','🔬',2.7],['HSBC (bank)','🏦',1.3],['Roche (medicine)','💊',1.1],['Shell (energy)','🛢️',1.1],['Novartis (medicine)','💊',1.1],['AstraZeneca (medicine)','💊',1.1],['Nestlé (KitKat, Nespresso)','🍫',1.0],['Siemens (trains, machines)','🚆',0.9],['Commonwealth Bank (Australia)','🏦',0.8],['Mitsubishi UFJ (Japan bank)','🏦',0.8]],
+EMXMIX=[['TSMC (chip maker)','🔬',18.4],['Samsung (phones, chips)','📱',9.8],['SK hynix (memory chips)','💾',8.5],['MediaTek (phone chips)','📶',2.0],['Delta Electronics (power parts)','🔌',1.5],['Foxconn (builds iPhones)','🏭',1.1]],
+REITMIX=[['Prologis (warehouses)','🏭',8.1],['Welltower (senior homes)','🏥',8.0],['Equinix (internet data centres)','🖥️',8.0],['American Tower (cell towers)','📡',7.5],['Simon (shopping malls)','🛍️',6.5]],
+CABONDS=[['Government of Canada (loans)','🍁',35],['Province of Ontario (loans)','🏛️',12],['Province of Quebec (loans)','🏛️',8]],
+SHORTBONDS=[['Government of Canada (loans)','🍁',40],['TD Bank (loans)','🏦',5]];
+Object.assign(companyCatalog,{XEF:EAFEMIX,EMXC:EMXMIX,ICF:REITMIX,SPTM:scaleMix(SP500,0.9),HBB:CABONDS,ZSDB:SHORTBONDS,
+ CASH:[['Big Canadian banks (savings deposits)','🏦',100]],USHY:[['Hundreds of US companies (loans)','📄',100]]});
 Object.assign(companyCatalog,{XEQT:XEQTMIX,XGRO:scaleMix(XEQTMIX,0.8),XBAL:scaleMix(XEQTMIX,0.6),VEQT:VEQTMIX,VGRO:scaleMix(VEQTMIX,0.8),VBAL:scaleMix(VEQTMIX,0.6),ZEQT:ZEQTMIX,ZGRO:scaleMix(ZEQTMIX,0.8),ZBAL:scaleMix(ZEQTMIX,0.6)});
 function parseEtfs(t){return String(t||'').split(/[\n,;]+/).map(x=>x.trim().split(':')).filter(x=>x.length===2&&/^[A-Za-z.]{1,10}$/.test(x[0])&&Number.isFinite(Number(x[1]))&&Number(x[1])>0).map(([ticker,pct])=>[ticker.toUpperCase().replace(/\.(TO|TSX|NE|CN|U)$/,''),Number(pct)])}function showCompanies(k){const hold=hasHoldings(k),unknown=[],companies=new Map();let dollarsByTicker=[],pctTotal=0;
  if(hold){dollarsByTicker=k.holdings.filter(h=>h.ticker&&Number(h.units)>0).map(h=>[normTicker(h.ticker),Number(h.units)*estPrice(k,h)]);pctTotal=100}
