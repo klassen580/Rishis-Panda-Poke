@@ -2021,10 +2021,10 @@ function setupBackup(){const q=id=>document.getElementById(id),msg=t=>q('bkMsg')
     if(lite){(o.letters||[]).forEach(l=>l.img='');o.stkImg={};o.items=[];o.day='';o.gallery=[];(o.art||[]).forEach(a=>{a.img='';delete a.rep});o.art=(o.art||[]).filter(a=>a.img);(o.pets||[]).forEach(p=>delete p.dz);o.chat=[]}return o};
   const restore=obj=>{const d=cleanBackup(obj&&obj.data?obj.data:obj);
     if(!d){msg("That doesn't look like a Rishi's Panda Poke backup, so nothing was changed.");return}
-    q('pconf').innerHTML=`<div class="confirm"><p><b>Restore this backup?</b> It replaces everything currently on this device${d.pets&&d.pets.length?` (backup has: ${d.pets.map(p=>esc(p.name)).join(', ')})`:''}.</p>
-      <div class="rbtns left"><button id="ryes" class="danger">Yes, restore it</button><button id="rno">Cancel</button></div></div>`;
-    q('rno').onclick=()=>q('pconf').innerHTML='';
-    q('ryes').onclick=async()=>{msg('Restoring…');try{const cur=localStorage.getItem(KEY);if(cur)localStorage.setItem(KEY+'-prev',cur)}catch(e){}const old=S;S=d;S.set=Object.assign({},old.set,d.set||{});
+    modal(`<h3>Restore this backup?</h3><p>It replaces everything currently on this device${d.pets&&d.pets.length?` (backup has: ${d.pets.map(p=>esc(p.name)).join(', ')})`:''}.</p>
+      <div class="rbtns"><button id="ryes" class="danger">Yes, restore it</button><button id="rno">Cancel</button></div>`);
+    q('rno').onclick=closeModal;
+    q('ryes').onclick=async()=>{closeModal();msg('Restoring…');try{const cur=localStorage.getItem(KEY);if(cur)localStorage.setItem(KEY+'-prev',cur)}catch(e){}const old=S;S=d;S.set=Object.assign({},old.set,d.set||{});
       if(IDB.ok){const strs=[];JSON.stringify(S,(k,v)=>{if(typeof v==='string'&&v.length>1500&&v.startsWith('data:'))strs.push(v);return v});
         await Promise.all(strs.map(t=>{const id='i'+hashStr(t)+t.length.toString(36);IDB.key.set(t,id);return idbPut(id,t).then(()=>{IDB.have.add(id);IDB.mem.set(id,t)}).catch(()=>{})}))}
       if(!save()){S=old;save();msg('Could not restore: storage is full or blocked.');return}location.reload()}};
@@ -2033,7 +2033,7 @@ function setupBackup(){const q=id=>document.getElementById(id),msg=t=>q('bkMsg')
       S.lastBackup=today;save();msg('Backup shared! Keep it somewhere safe, like Google Drive, iCloud or an email to yourself.');return}}catch(e){if(e&&e.name==='AbortError'){msg('Backup cancelled.');return}}
     const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();
     setTimeout(()=>URL.revokeObjectURL(a.href),5000);S.lastBackup=today;save();msg('Backup file saved to your Downloads.')};
-  q('bkFile').onchange=()=>{const f=q('bkFile').files[0];if(!f)return;const r=new FileReader();
+  q('bkFile').onchange=()=>{const inp=q('bkFile'),f=inp.files[0];if(!f)return;inp.value='';msg('Reading the backup…');const r=new FileReader();r.onerror=()=>msg("Couldn't read that file.");
     r.onload=()=>{try{restore(JSON.parse(r.result))}catch(e){msg("Couldn't read that file.")}};r.readAsText(f)};
   q('bkCode').onclick=async()=>{const code='RPP1.'+b64enc(JSON.stringify(data(true)));q('bkText').value=code;S.lastBackup=today;save();
     try{await navigator.clipboard.writeText(code);msg('Backup code copied! Paste it somewhere safe, like Notes or an email to yourself.')}
