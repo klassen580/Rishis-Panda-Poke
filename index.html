@@ -766,6 +766,7 @@ nav #tAsk{background:#f3d36b;color:#1f1a14;border:2px solid var(--ink);font-weig
 .xhint{text-align:center}.xhtop{font-size:44px;line-height:1.1}.xhint h3{font-size:28px;margin:6px 0 10px;color:#b3261e}
 .xhtxt{font-size:21px;line-height:1.45;margin:0 0 14px}.xhslots{display:flex;flex-wrap:wrap;justify-content:center;gap:10px 22px;margin:6px 0 12px}.xhw{display:flex;gap:5px}
 .xhslots i{width:36px;height:46px;border:3px solid var(--ink);border-radius:8px;background:#fff8e7;font:900 26px/46px Georgia,serif;font-style:normal;color:#2f6b3f;box-shadow:3px 3px 0 var(--ink)}
+#xvault{position:fixed;inset:0;z-index:200;background:#0a223c;display:flex;flex-direction:column}#xvault .mmbar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 12px;background:#2b1d10;color:#f6e3a1;font-size:18px}#xvault .mmbar button{margin:0}#xvault iframe{flex:1;width:100%;border:0}
 </style>
 </head>
 <body>
@@ -2294,11 +2295,24 @@ function askParentWire(q){q('paskon').onchange=()=>{S.set.askOn=q('paskon').chec
   const c=q('paskclear');if(c)c.onclick=()=>{if(confirm("Clear Rishi's question log? His questions and answers will be removed from this device.")){S.askLog=[];save();parentPage()}}}
 main.addEventListener('click',e=>{const b=e.target.closest('[data-go="ask"]');if(b){endGame();askShown=null;view='ask';render();scrollTo({top:0})}});
 
+// ---- Christmas Vault (Monday Dec 21 hint): two games unlock Santa's secret letter
+const XVAULT={from:'2026-12-21',until:'2026-12-25'};
+const xvaultOn=()=>today>=XVAULT.from&&today<=XVAULT.until;
+function openVault(){let o=document.getElementById('xvault');if(o)o.remove();
+  o=document.createElement('div');o.id='xvault';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-label','Christmas Vault');
+  o.innerHTML='<div class="mmbar"><b>🎄 The Christmas Vault</b><button id="xvclose" class="go">✕ Back to the paper</button></div><iframe title="Christmas Vault" src="christmas-vault.html?player=Rishi"></iframe>';
+  document.body.appendChild(o);document.body.style.overflow='hidden';
+  o.querySelector('#xvclose').onclick=()=>{o.remove();document.body.style.overflow=''}}
+function xvaultPrompt(){modal(`<div class="xhint"><div class="xhtop" aria-hidden="true">🎄 🔐 🎄</div><h3>This week's hint is in the Christmas Vault!</h3>
+  <p class="xhtxt">Santa has locked a secret letter inside. Ring the bells and fix the snowy path to open it and read your clue.</p>
+  <div class="rbtns"><button id="xvlater">Later</button><button id="xvgo" class="go">🔓 Open the Vault</button></div></div>`);
+  document.getElementById('xvlater').onclick=closeModal;document.getElementById('xvgo').onclick=()=>{closeModal();openVault()}}
+document.addEventListener('click',e=>{if(e.target.closest('[data-xvault]'))openVault()});
 // ---- Christmas present hint: pops up once a day until Christmas, and a 🎁 card on the front page shows it again
 const XHINT={until:'2026-12-25',text:()=>{const n=xhintSleeps();return`Remember the 5 letters from last week's hint? This week we add another hint... the second word in your present also has 5 letters. ${n>1?`Only ${n} days till you find out!`:n===1?'Only 1 day till you find out!':"Today's the day you find out!"}`}};
 const xhintOn=()=>today<=XHINT.until;
 function xhintSleeps(){const d=new Date(XHINT.until+'T00:00:00'),t=new Date(today+'T00:00:00');return Math.round((d-t)/864e5)}
-function xhintCardHTML(){return xhintOn()?`<button class="cd xhcard" data-xhint><span class="cdi">🎁</span><b>?????<br>?????</b><p>New present hint! Tap to read it.</p></button>`:''}
+function xhintCardHTML(){if(xvaultOn())return`<button class="cd xhcard" data-xvault><span class="cdi">🔐</span><b>Vault</b><p>This week's Christmas hint! Play 2 games to open Santa's letter.</p></button>`;return xhintOn()?`<button class="cd xhcard" data-xhint><span class="cdi">🎁</span><b>?????<br>?????</b><p>New present hint! Tap to read it.</p></button>`:''}
 function showXHint(){const n=xhintSleeps();
   modal(`<div class="xhint"><div class="xhtop" aria-hidden="true">🎄 🎁 🎄</div><h3>Secret Present Hint!</h3><p class="xhtxt">${XHINT.text()}</p>
     <div class="xhslots" aria-label="Two words, 5 letters each"><span class="xhw">${'<i>?</i>'.repeat(5)}</span><span class="xhw">${'<i>?</i>'.repeat(5)}</span></div>
@@ -2306,9 +2320,9 @@ function showXHint(){const n=xhintSleeps();
     <div class="rbtns"><button id="xhsay">🔊 Read it to me</button><button id="xhok" class="go">I'm thinking… 🤔</button></div></div>`);
   document.getElementById('xhok').onclick=closeModal;document.getElementById('xhsay').onclick=()=>speak('Secret present hint! '+XHINT.text().replace(/\.\.\./g,','))}
 document.addEventListener('click',e=>{if(e.target.closest('[data-xhint]'))showXHint()});
-(function xhintAuto(){if(!xhintOn()||S.xhint2Day===today)return;let tries=0;
-  const t=setInterval(()=>{tries++;if(tries>120||S.xhint2Day===today){clearInterval(t);return}
-    if(!modalEl.hidden||view!=='today'||document.hidden)return;clearInterval(t);S.xhint2Day=today;save();showXHint()},1000)})();
+(function xhintAuto(){const vault=xvaultOn(),k=vault?'xvaultDay':'xhint2Day';if(!xhintOn()||S[k]===today)return;let tries=0;
+  const t=setInterval(()=>{tries++;if(tries>120||S[k]===today){clearInterval(t);return}
+    if(!modalEl.hidden||view!=='today'||document.hidden)return;clearInterval(t);S[k]=today;save();vault?xvaultPrompt():showXHint()},1000)})();
 // ---- parent corner & screen time
 function parentPage(){
   const used=Math.round(S.time.s/60),[bm,bd]=(S.set.bday||'-').split('-');

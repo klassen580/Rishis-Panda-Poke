@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The Christmas Vault</title><link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box}body{margin:0;color:#fff9e8;background:#0a223c;font:600 17px/1.45 ui-rounded,'Arial Rounded MT Bold',system-ui,sans-serif;text-align:center}
+#sky{position:fixed;inset:0;width:100%;height:100%;z-index:-2}
+button,input,select{font:inherit;color:inherit;border:0;border-radius:16px;padding:13px 19px;min-height:48px;touch-action:manipulation}
+button{cursor:pointer;background:#214560;box-shadow:0 4px 0 #06192a;transition:transform .15s}button:hover{filter:brightness(1.1)}button:active{transform:translateY(3px)}button:focus-visible,input:focus{outline:3px solid #ffce60}
+header{display:flex;justify-content:space-between;align-items:center;padding:18px 4vw;gap:8px;font-size:14px}header button,.quiet{background:#0c2642b8;border:1px solid #ffffff40;box-shadow:none;padding:9px 16px;border-radius:30px}
+main{width:min(720px,94vw);margin:auto;padding:12px 0 50px;animation:enter .5s}
+@keyframes enter{from{opacity:0;transform:translateY(12px)}}h1,h2{font-family:Georgia,serif;margin:8px auto 14px;line-height:1.04;letter-spacing:-.035em;text-wrap:balance}
+h1{font-size:clamp(46px,8.6vw,84px);text-shadow:0 5px #09213c,0 7px 22px #072038}h2{font-size:clamp(33px,5vw,48px)}
+small,.label{display:block;color:#ffda84;font-size:13px;font-weight:850;letter-spacing:2.4px;text-transform:uppercase}
+p{margin:12px auto 18px;max-width:490px;text-wrap:pretty} .panel,dialog{background:linear-gradient(155deg,#173958f7,#0b213dfc);box-shadow:0 16px 45px #03162c66,inset 0 1px #ffffff20;border:1px solid #a8dff64a;border-radius:30px;padding:clamp(18px,4vw,34px);color:inherit}
+.panel{max-width:590px;margin:14px auto}dialog{color:#fff9e8;width:min(480px,94vw);max-height:90dvh}dialog::backdrop{background:#03162dcc}
+.primary{background:linear-gradient(#ffde88,#ffb83e);color:#422413;box-shadow:0 5px #a85921;margin:7px;font-weight:850}
+.row{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px;margin:15px auto}
+.players{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(8px,2vw,20px);max-width:580px;margin:18px auto}
+.player{background:linear-gradient(155deg,#fffef0,#ffe7bf);color:#17334b;border:3px solid #fff8df;padding:8px 2px 13px;font-size:clamp(18px,3vw,24px);font-weight:900;box-shadow:0 6px #ca965e,0 13px 22px #031a3544;border-radius:24px}
+.player canvas{display:block;width:100%;max-width:144px;margin:auto}
+#snow{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:-1}#snow i,.confetti{position:absolute;top:-25px;animation:fall linear infinite;background:white;border-radius:50%}
+@keyframes fall{to{transform:translate(35px,110vh) rotate(510deg)}}.confetti{position:fixed;pointer-events:none;width:10px;height:16px;border-radius:2px;animation-iteration-count:1;z-index:5}
+@media(prefers-reduced-motion:reduce){#snow,.confetti{display:none}*{animation:none!important}}
+.panel{padding:20px}header{max-width:1080px;margin:auto}main{padding-top:0}
+.bells{display:flex;justify-content:center;gap:2%;margin:24px auto}
+.bells button{width:23%;padding:10px 0;background:var(--paint);color:white;border:2px solid #ffffff55;font-size:24px}
+.bells svg{display:block;width:100%}
+.bells .lit{transform:translateY(-9px);background:#ffbc42;box-shadow:0 0 28px #ffca61;color:#392444}
+#map{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;width:min(96%,41vh,390px);margin:15px auto}
+#map button{padding:0;aspect-ratio:1;min-height:0;background:#295176;border-radius:14%;position:relative}
+#map svg{display:block;width:100%}#map .live{background:#116a66}
+#map .tip{outline:3px solid gold}
+#map span{position:absolute;inset:0;display:grid;place-items:center;font-size:clamp(23px,4vh,36px)}
+#msg{color:#ffe4a0;margin:9px auto}
+article{color:#432e28;background:#fff1d2;padding:30px 12px;border:6px double #cc9046;border-radius:14px;font:italic clamp(18px,3.5vw,27px)/1.65 Georgia,serif;box-shadow:0 14px 35px #001b36}
+article p{max-width:100%;font-size:clamp(16px,3.5vw,26px)}article small{color:#a33a38;font:800 13px system-ui;letter-spacing:3px}
+@media(max-height:800px){header{padding:7px 3vw}.panel{margin:0 auto;padding:13px}p{margin:8px auto}h2{font-size:32px}}
+</style></head><body>
+<canvas id="sky"></canvas><div id="snow"></div>
+<header><button onclick="home()">❄ Christmas Vault</button><button id="sound" onclick="mute()">Sound on</button></header>
+<main id="game"></main><script>
+const names=['Osha','Rishi','River'], $=id=>document.getElementById(id);
+const fixed=names.findIndex(n=>n.toLowerCase()===new URLSearchParams(location.search).get('player')?.toLowerCase());
+let player=fixed,stage=0,timer;
+function scenery(){
+ const c=$('sky'),w=innerWidth,h=innerHeight;
+ c.width=w;c.height=h;
+ const g=c.getContext('2d'),sky=g.createLinearGradient(0,0,0,h);
+ sky.addColorStop(0,'#071b39');sky.addColorStop(.65,'#246488');sky.addColorStop(1,'#9edce0');
+ g.fillStyle=sky;g.fillRect(0,0,w,h);
+ let seed=37;const rand=()=> (seed=seed*16807%2147483647)/2147483647;
+ for(let i=0;i<175;i++){g.fillStyle='#fff6d2';g.globalAlpha=.25+rand()*.7;g.fillRect(rand()*w,rand()*h,rand()*3,2)}
+ g.globalAlpha=1;
+ for(let layer=0;layer<3;layer++){
+ for(let x=-40;x<w+100;x+=23+rand()*52){
+ let y=h*(.89+layer*.05),size=(.12+rand()*.25)*h*(.4+Math.abs(x/w-.5)*1.9);
+ for(let j=0;j<5;j++){
+ let top=y-size+j*size*.14,r=size*(.11+.034*j);
+ g.fillStyle=['#21516a','#123e54','#092e43'][layer];g.beginPath();g.moveTo(x,top);g.lineTo(x-r,top+size*.39);g.lineTo(x+r,top+size*.39);g.fill();
+ g.fillStyle='#c4e9ed';g.beginPath();g.moveTo(x,top);g.lineTo(x-r*.65,top+size*.26);g.lineTo(x,top+size*.19);g.lineTo(x+r*.65,top+size*.26);g.fill();
+ }}
+ g.fillStyle=['#94c6db','#b9dfea','#e6f5f8'][layer];g.beginPath();g.moveTo(0,h);for(let x=0;x<=w+4;x+=4)g.lineTo(x,h*(.86+layer*.05)+15*Math.sin(x/145+layer*3));g.lineTo(w,h);g.fill()
+ }
+}
+scenery();window.addEventListener('resize',scenery);
+for(let i=0;i<48;i++)$('snow').innerHTML+='<i style="left:'+Math.random()*100+'%;width:'+(2+i%5)+'px;aspect-ratio:1;opacity:.6;animation-duration:'+(7+i%10)+'s;animation-delay:-'+i+'s"></i>';
+function mascot(c,i){
+ c.width=300;c.height=240;
+ const g=c.getContext('2d');g.scale(2,2);
+ function oval(x,y,a,b,color,angle=0){g.beginPath();g.ellipse(x,y,a,b,angle,0,7);g.fillStyle=color;g.fill()}
+ const fur=['#ed8444','#bd7948','#fff6e8'][i],dark='#40273a';
+ oval(75,63,53,53,['#a7dacf','#ffcc86','#abcdea'][i]);
+ for(let s of [-1,1]){
+ if(!i){g.fillStyle=fur;g.beginPath();g.moveTo(75+s*46,18);g.lineTo(75+s*42,72);g.lineTo(75+s*10,42);g.fill()}
+ else oval(75+s*38,i===1?42:67,15,i===1?15:31,'#874a32',-.25*s)
+ }
+ oval(75,68,43,37,fur);
+ if(i===2)oval(55,64,16,20,'#d89156',.3);
+ oval(75,83,i===1?27:23,17,i===1?'#925532':'#fff0d9');
+ for(let s of [-1,1]){oval(75+19*s,65,4,5,dark);oval(74+19*s,63,1.5,1.5,'white');oval(75+29*s,77,6,3,'#f3947c')}
+ oval(75,79,7,5,dark);g.strokeStyle=dark;g.lineWidth=2;g.beginPath();g.arc(75,82,7,.25,2.9);g.stroke();
+ oval(75,35,31,21,['#ba2340','#137a68','#4269ad'][i]);oval(75,16,9,9,'white');oval(75,41,36,7,'#fffaf1');
+}
+function celebrate(){for(let i=0;i<55;i++){let b=document.createElement('i');b.className='confetti';b.style.cssText='background:'+['#ffc44b','#ee4561','#64e1bc'][i%3]+';left:'+Math.random()*96+'%;animation-duration:'+(1.4+Math.random()*2)+'s';document.body.append(b);setTimeout(()=>b.remove(),3600)}}
+const clue = "I hold a thousand stories, yet have no pages.<br>I am both ancient and new through the ages.<br>I have dragons, but none that breathe fire.<br>I have magic, machines and things you desire.<br>I can be small, yet bigger than you know.<br>What I really am, Christmas will show."
+let audioCtx, sound=true, generation=0, memory={}
+function enable(){
+ if(!sound)return
+ try{audioCtx??=new (window.AudioContext||window.webkitAudioContext)();audioCtx.resume()}catch{}
+}
+function mute(){sound=!sound;$('sound').textContent=sound?'Sound on':'Sound off';enable()}
+function chime(i){
+ if(!sound||!audioCtx)return
+ let a=audioCtx,o=a.createOscillator(),v=a.createGain(),t=a.currentTime
+ o.frequency.value=[392,494,587,784][i];v.gain.setValueAtTime(.16,t);v.gain.exponentialRampToValueAtTime(.0001,t+.7)
+ o.connect(v);v.connect(a.destination);o.start();o.stop(t+.72)
+}
+function show(html){generation++;const m=$('game');m.innerHTML=html;m.style.animation='none';void m.offsetHeight;m.style.animation='';scrollTo(0,0)}
+function later(fn,ms){let g=generation;setTimeout(()=>{if(g===generation)fn()},ms)}
+function key(){return 'secret26-v1-'+names[player]}
+function save(n){stage=memory[key()]=n;try{localStorage.setItem(key(),n)}catch{}}
+function home(){
+ if(fixed>=0)return start(fixed)
+ show('<small>✦ &nbsp; North Pole post &nbsp; ✦</small><h1>The Secret Letter</h1><p>Two games stand between you and a Christmas clue. Who’s playing?</p><div class="players">'+names.map((n,i)=>'<button class="player" onclick="start('+i+')"><canvas id="pet'+i+'"></canvas>'+n+'</button>').join('')+'</div>')
+ names.forEach((_,i)=>mascot($('pet'+i),i))
+}
+function start(i){
+ player=i;stage=memory[key()]??0;try{stage=memory[key()]??(Number(localStorage.getItem(key()))||0)}catch{}
+ if(stage===4)return letter()
+ show('<small>✦ North Pole post ✦</small><h1>The Secret Letter</h1><section class="panel"><canvas width="300" id="pet" style="width:148px"></canvas><h2>Hi, '+names[i]+'!</h2><p>Santa’s hidden a clue inside a letter. Ring the bells to open the gate, then fix the path to the mailbox.</p><p>'+(stage>=3?'✓ Bells complete · Snow trail next':stage?'Bell echo · Round '+(stage+1)+' of 3':'♫ Bell echo &nbsp; · &nbsp; ❄ Snow trail')+'</p><button class="primary" onclick="play()">'+(stage?'Continue':'Let’s play')+'</button></section>')
+ mascot($('pet'),i)
+}
+function play(){enable();stage<3?bells():trail()}
+function panel(title,body){show('<section class="panel"><small>'+names[player]+' &nbsp; • &nbsp; Game '+(stage<3?1:2)+' of 2</small><h2>'+title+'</h2>'+body+'</section>')}
+function bells(){
+ const tune=[[0,2,1,3,2],[1,0,3,2,0],[2,3,0,1,3]][player].slice(0,stage+3)
+ panel('Bell echo','<p>Watch the bells light up. Tap them in the same order.</p><small>Round '+(stage+1)+' of 3</small><div class="bells">'+['#bd3652','#087d74','#4163ac','#844aa0'].map((c,i)=>'<button style="--paint:'+c+'"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="18" r="8" fill="none" stroke="#ffe28a" stroke-width="5"/><circle cx="50" cy="80" r="10" fill="#ffb947"/><path d="M13 78 Q25 68 25 45 A25 25 0 0 1 75 45 Q75 68 87 78Z" fill="#ffda77"/><path d="M34 50Q34 35 46 31" stroke="#fff8cb" stroke-width="6" fill="none" stroke-linecap="round"/><rect x="10" y="73" width="80" height="9" rx="4" fill="#fff2c2"/></svg>'+(i+1)+'</button>').join('')+'</div><div id="msg" role="status"></div><p id="dots"></p><button class="quiet" id="again">Hear it again</button>')
+ const pads=[...document.querySelectorAll('.bells button')]
+ let count=0,busy=true,tries=0
+ function flash(i,d){let b=pads[i];b.classList.add('lit');chime(i);later(()=>b.classList.remove('lit'),d)}
+ function dots(){ $('dots').textContent=tune.map((v,i)=>i<count?'●':'○').join('  ')}
+ function replay(){
+ if($('again').disabled)return
+ enable();busy=$('again').disabled=true;count=0;dots()
+ $('msg').textContent='Watch closely…'
+ let speed=tries?1000:760
+ tune.forEach((v,j)=>later(()=>flash(v,speed*.72),450+j*speed))
+ later(()=>{busy=$('again').disabled=false;$('msg').textContent=tries>=2?'Follow along · '+tune.map(n=>n+1).join(' → '):'Your turn!'},450+tune.length*speed)
+ }
+ $('again').onclick=replay
+ pads.forEach((b,i)=>b.onclick=()=>{
+ if(busy)return
+ flash(i,210)
+ if(i!==tune[count]){
+ tries++;busy=true;$('again').disabled=true;$('msg').textContent='Almost! Let’s try that tune slowly.'
+ later(()=>{$('again').disabled=false;replay()},1250);return}
+ count++;dots()
+ if(count===tune.length){
+ busy=$('again').disabled=true;save(stage+1)
+ $('msg').textContent=stage===3?'Gate unlocked!':'Perfect! One more note this time.'
+ if(stage===3)celebrate()
+ later(()=>stage===3?trail():bells(),1350)
+ }
+ })
+ replay()
+}
+function trail(){
+ const route=[[0,1,5,4,8,9,10,6,7,11,15],[0,4,5,1,2,6,10,9,13,14,15],[0,1,2,6,5,4,8,12,13,9,10,11,15]][player]
+ const next=(i,d)=>[i-4,i%4===3?-1:i+1,i+4,i%4===0?-1:i-1][d]
+ const dir=(a,b)=>[-4,1,4,-1].indexOf(b-a)
+ const target=route.map((a,j)=>[route[j-1],route[j+1]].filter(b=>b!=null).map(b=>dir(a,b)))
+ const paths=Array.from({length:16},(_,i)=>{
+ let j=route.indexOf(i)
+ if(j<0)return [0,1+i%2]
+ return target[j].map(d=>(d+(i===0||i===15?0:(j+player)%4))%4)
+ })
+ panel('Snow trail','<p>Tap a tile to turn it. Join the cabin to the mailbox with one glowing path. The ends stay put.</p><div id="map"></div><div id="msg" role="status">Start at the cabin.</div><button class="quiet" id="help">Help me</button>')
+ function draw(){
+ let live=new Set([0])
+ for(let i of live)for(let d of paths[i]){
+ let k=next(i,d);if(paths[k]?.includes((d+2)%4))live.add(k)
+ }
+ $('map').innerHTML=paths.map((p,i)=>'<button aria-label="Tile '+(i+1)+'" class="'+(live.has(i)?'live':'')+'" '+(i===0||i===15?'disabled':'')+'><svg viewBox="0 0 100 100"><path d="'+p.map(d=>'M50 50L'+['50 0','100 50','50 100','0 50'][d]).join(' ')+'" stroke="'+(live.has(i)?'#ffdb73':'#c4e6fa')+'" stroke-width="19" stroke-linecap="round"/></svg>'+(i===0?'<span>🏠</span>':i===15?'<span>📬</span>':'')+'</button>').join('')
+ if(live.has(15)){save(4);celebrate();chime(3);panel('Letter delivered!','<div style="font-size:92px">💌</div><p>Both games complete. Your clue is inside.</p><button class="primary" onclick="letter()">Open my letter</button>');return}
+ Array.from($('map').children).forEach((b,i)=>b.onclick=()=>{paths[i]=paths[i].map(d=>(d+1)%4);chime(0);$('msg').textContent='Follow the golden trail.';draw()})
+ }
+ $('help').onclick=()=>{
+ let j=target.findIndex((p,j)=>!p.every(d=>paths[route[j]].includes(d)))
+ let cell=$('map').children[route[j]]
+ if(cell.classList.contains('tip')){paths[route[j]]=target[j].slice();draw();if(stage===3)$('msg').textContent='That tile is fixed!'}
+ else{cell.classList.add('tip');$('msg').textContent='Turn the marked tile or tap Help me again to fix it.'}
+ }
+ draw()
+}
+function letter(){
+ show('<small>✦ Both games complete ✦</small><h1>For '+names[player]+'</h1><article><small>North Pole • Secret post</small><p>'+clue+'</p>— Santa</article><div class="row"><button class="quiet" onclick="save(0);start(player)">Play again</button>'+(fixed<0?'<button class="quiet" onclick="home()">Change player</button>':'')+'</div>')
+}
+home()
+</script></body></html>
