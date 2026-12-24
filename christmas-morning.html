@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Rishi • Christmas Morning</title><link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box}body{margin:0;color:#fff9e8;background:#0a223c;font:600 17px/1.45 ui-rounded,'Arial Rounded MT Bold',system-ui,sans-serif;text-align:center}
+#sky{position:fixed;inset:0;width:100%;height:100%;z-index:-2}
+button,input,select{font:inherit;color:inherit;border:0;border-radius:16px;padding:13px 19px;min-height:48px;touch-action:manipulation}
+button{cursor:pointer;background:#214560;box-shadow:0 4px 0 #06192a;transition:transform .15s}button:hover{filter:brightness(1.1)}button:active{transform:translateY(3px)}button:focus-visible,input:focus{outline:3px solid #ffce60}
+header{display:flex;justify-content:space-between;align-items:center;padding:18px 4vw;gap:8px;font-size:14px}header button,.quiet{background:#0c2642b8;border:1px solid #ffffff40;box-shadow:none;padding:9px 16px;border-radius:30px}
+main{width:min(720px,94vw);margin:auto;padding:12px 0 50px;animation:enter .5s}
+@keyframes enter{from{opacity:0;transform:translateY(12px)}}h1,h2{font-family:Georgia,serif;margin:8px auto 14px;line-height:1.04;letter-spacing:-.035em;text-wrap:balance}
+h1{font-size:clamp(46px,8.6vw,84px);text-shadow:0 5px #09213c,0 7px 22px #072038}h2{font-size:clamp(33px,5vw,48px)}
+small,.label{display:block;color:#ffda84;font-size:13px;font-weight:850;letter-spacing:2.4px;text-transform:uppercase}
+p{margin:12px auto 18px;max-width:490px;text-wrap:pretty} .panel,dialog{background:linear-gradient(155deg,#173958f7,#0b213dfc);box-shadow:0 16px 45px #03162c66,inset 0 1px #ffffff20;border:1px solid #a8dff64a;border-radius:30px;padding:clamp(18px,4vw,34px);color:inherit}
+.panel{max-width:590px;margin:14px auto}dialog{color:#fff9e8;width:min(480px,94vw);max-height:90dvh}dialog::backdrop{background:#03162dcc}
+.primary{background:linear-gradient(#ffde88,#ffb83e);color:#422413;box-shadow:0 5px #a85921;margin:7px;font-weight:850}
+.row{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px;margin:15px auto}
+#snow{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:-1}#snow i,.confetti{position:absolute;top:-25px;animation:fall linear infinite;background:white;border-radius:50%}
+@keyframes fall{to{transform:translate(35px,110vh) rotate(510deg)}}.confetti{position:fixed;pointer-events:none;width:10px;height:16px;border-radius:2px;animation-iteration-count:1;z-index:5}
+@media(prefers-reduced-motion:reduce){#snow,.confetti{display:none}*{animation:none!important}}:root{--mint:#7ae5c3}
+main{max-width:600px;padding:0 0 24px}header{max-width:900px;margin:auto;padding:12px 4vw}
+.panel{padding:clamp(14px,3vw,26px);margin:4px auto}
+h1{font-size:clamp(40px,7vw,63px)}h2{font-size:clamp(31px,5vw,43px)}
+.pet{width:min(172px,22vh);display:block;margin:0 auto}
+small{color:var(--mint)}.list{margin:20px auto;max-width:385px}
+.item{display:flex;align-items:center;gap:14px;margin:8px 0;border:1px solid #ffffff20;padding:10px 16px;background:#ffffff0c;border-radius:18px}
+.item b{border-radius:50%;width:32px;line-height:32px;background:#0a233e;color:var(--mint)}
+.item span{margin-left:auto}.current{background:#fff3d7;color:#18374b}.current b{background:#16546a}
+.grid{width:min(100%,46vh,385px);display:grid;gap:8px;margin:14px auto;grid-template-columns:repeat(var(--cols),1fr)}
+.grid button,.choices button{padding:0;min-height:0;aspect-ratio:1;background:#fff2d2;color:#123345;font-size:clamp(23px,5vh,41px);border-radius:18%;box-shadow:0 4px #c99452;position:relative}
+.grid .back{background:repeating-linear-gradient(45deg,#216897 0 8px,#26719f 8px 16px);color:#fff;box-shadow:0 4px #113955;border:2px solid #73c6ed}
+.grid .found{background:#8de6cb;box-shadow:0 4px #288778}
+.grid .ice{background:#c4eafa;box-shadow:0 3px #6da4c0}
+.grid .rock{background:#163049;box-shadow:none}
+.grid .guide{outline:4px solid #ffc35a;z-index:1}
+.choices,.strip{display:flex;justify-content:center;gap:7px;margin:20px auto}
+.choices button{width:21%;max-width:90px}
+.strip span{width:14%;max-width:64px;background:#071e32;border-radius:14px;font-size:clamp(22px,5.6vw,39px);padding:10px 0}
+svg{display:block;width:100%}
+#msg{min-height:27px;color:#ffda84;margin:10px auto}
+.digits{display:flex;justify-content:center;gap:12px;margin:26px auto}
+.digits b{background:#ffe2a1;color:#172e49;padding:8px 0;width:25%;max-width:100px;font-size:clamp(50px,9vw,72px);border-radius:18px;box-shadow:0 6px #bb7940}
+.progress{letter-spacing:4px;color:#ffd169;font-size:22px}
+@media(max-height:760px){header{padding:6px 3vw}.panel{padding:12px}p{margin:8px auto}.list{margin:10px auto}.pet{width:125px}.grid{width:min(100%,45vh)}}
+</style></head><body>
+<canvas id="sky"></canvas><div id="snow"></div>
+<header><button onclick="home()">❄ Home</button><strong>Rishi</strong><div class="progress" id="stars"></div></header>
+<main id="main"></main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id),titles=['The odd parcel', 'Fairy lights', 'Frozen lake'],river=1===2,key='northpole-morning-26-Rishi'
+function scenery(){
+ const c=$('sky'),w=innerWidth,h=innerHeight;
+ c.width=w;c.height=h;
+ const g=c.getContext('2d'),sky=g.createLinearGradient(0,0,0,h);
+ sky.addColorStop(0,'#071b39');sky.addColorStop(.65,'#246488');sky.addColorStop(1,'#9edce0');
+ g.fillStyle=sky;g.fillRect(0,0,w,h);
+ let seed=37;const rand=()=> (seed=seed*16807%2147483647)/2147483647;
+ for(let i=0;i<175;i++){g.fillStyle='#fff6d2';g.globalAlpha=.25+rand()*.7;g.fillRect(rand()*w,rand()*h,rand()*3,2)}
+ g.globalAlpha=1;
+ for(let layer=0;layer<3;layer++){
+ for(let x=-40;x<w+100;x+=23+rand()*52){
+ let y=h*(.89+layer*.05),size=(.12+rand()*.25)*h*(.4+Math.abs(x/w-.5)*1.9);
+ for(let j=0;j<5;j++){
+ let top=y-size+j*size*.14,r=size*(.11+.034*j);
+ g.fillStyle=['#21516a','#123e54','#092e43'][layer];g.beginPath();g.moveTo(x,top);g.lineTo(x-r,top+size*.39);g.lineTo(x+r,top+size*.39);g.fill();
+ g.fillStyle='#c4e9ed';g.beginPath();g.moveTo(x,top);g.lineTo(x-r*.65,top+size*.26);g.lineTo(x,top+size*.19);g.lineTo(x+r*.65,top+size*.26);g.fill();
+ }}
+ g.fillStyle=['#94c6db','#b9dfea','#e6f5f8'][layer];g.beginPath();g.moveTo(0,h);for(let x=0;x<=w+4;x+=4)g.lineTo(x,h*(.86+layer*.05)+15*Math.sin(x/145+layer*3));g.lineTo(w,h);g.fill()
+ }
+}
+scenery();window.addEventListener('resize',scenery);
+for(let i=0;i<48;i++)$('snow').innerHTML+='<i style="left:'+Math.random()*100+'%;width:'+(2+i%5)+'px;aspect-ratio:1;opacity:.6;animation-duration:'+(7+i%10)+'s;animation-delay:-'+i+'s"></i>';
+function mascot(c,i){
+ c.width=300;c.height=240;
+ const g=c.getContext('2d');g.scale(2,2);
+ function oval(x,y,a,b,color,angle=0){g.beginPath();g.ellipse(x,y,a,b,angle,0,7);g.fillStyle=color;g.fill()}
+ const fur=['#ed8444','#bd7948','#fff6e8'][i],dark='#40273a';
+ oval(75,63,53,53,['#a7dacf','#ffcc86','#abcdea'][i]);
+ for(let s of [-1,1]){
+ if(!i){g.fillStyle=fur;g.beginPath();g.moveTo(75+s*46,18);g.lineTo(75+s*42,72);g.lineTo(75+s*10,42);g.fill()}
+ else oval(75+s*38,i===1?42:67,15,i===1?15:31,'#874a32',-.25*s)
+ }
+ oval(75,68,43,37,fur);
+ if(i===2)oval(55,64,16,20,'#d89156',.3);
+ oval(75,83,i===1?27:23,17,i===1?'#925532':'#fff0d9');
+ for(let s of [-1,1]){oval(75+19*s,65,4,5,dark);oval(74+19*s,63,1.5,1.5,'white');oval(75+29*s,77,6,3,'#f3947c')}
+ oval(75,79,7,5,dark);g.strokeStyle=dark;g.lineWidth=2;g.beginPath();g.arc(75,82,7,.25,2.9);g.stroke();
+ oval(75,35,31,21,['#ba2340','#137a68','#4269ad'][i]);oval(75,16,9,9,'white');oval(75,41,36,7,'#fffaf1');
+}
+function celebrate(){for(let i=0;i<55;i++){let b=document.createElement('i');b.className='confetti';b.style.cssText='background:'+['#ffc44b','#ee4561','#64e1bc'][i%3]+';left:'+Math.random()*96+'%;animation-duration:'+(1.4+Math.random()*2)+'s';document.body.append(b);setTimeout(()=>b.remove(),3600)}}
+
+let stage=0,epoch=0
+const preview=new URLSearchParams(location.search).get('preview')==='1'
+if(preview)document.querySelector('header strong').textContent+=' • Preview'
+if(!preview)try{let n=Number(localStorage.getItem(key));if([1,2,3].includes(n))stage=n}catch{}
+function page(html){
+ epoch++;$('stars').textContent='★'.repeat(stage)+'☆'.repeat(3-stage)
+ $('main').innerHTML='<section class="panel">'+html+'</section>'
+ if($('pet'))mascot($('pet'),1)
+ scrollTo(0,0)
+}
+function after(ms,fn){const e=epoch;setTimeout(()=>{if(epoch===e)fn()},ms)}
+function save(n){stage=n;if(!preview)try{localStorage.setItem(key,String(n))}catch{}}
+const pet='<canvas class="pet" id="pet"></canvas>'
+function action(label,fn,cls='primary'){return '<button class="'+cls+'" onclick="'+fn+'">'+label+'</button>'}
+function home(){
+ if(stage===3)return prize()
+ page('<small>North Pole &nbsp; • &nbsp; Christmas morning</small>'+pet+'<h1>Rishi’s mission</h1><p>Win three stars to reveal your secret code. Osha needs your help to open the vault!</p><div class="list">'+titles.map((t,i)=>'<div class="item '+(i===stage?'current':'')+'"><b>'+(i+1)+'</b>'+t+'<span>'+(i<stage?'⭐':i===stage?'→':'🔒')+'</span></div>').join('')+'</div>'+action(stage?'Next game →':'Let’s play →','play()'))
+}
+function play(){if(stage===3)return prize();[river?pairs:parcels,river?cafe:lights,lake][stage]()}
+function win(){
+ if(stage>=3)return
+ save(stage+1)
+ page('<small>Star '+stage+' of 3</small><div style="font-size:82px">⭐</div><h2>'+['Great start, Rishi!','Two down, one to go!','You did it, Rishi!'][stage-1]+'</h2>'+action(stage===3?'Reveal my code':'Play '+titles[stage],'play()'))
+ celebrate()
+}
+function prize(){
+ if(stage!==3)return home()
+ page('<small>Christmas vault &nbsp; • &nbsp; 3 of 3</small>'+pet+'<h2>Rishi’s secret code</h2><div class="digits">'+Array.from('943',d=>'<b>'+d+'</b>').join('')+'</div><p>Bring your iPad to Osha. Put these numbers in the Rishi box when everyone has finished all three games.</p>'+action('Play again','restart()','quiet'))
+}
+function restart(){if(confirm('Start all three games again? Your code will be hidden until you finish.')){save(0);home()}}
+function game(rule,body){
+ page('<small>Game '+(stage+1)+' of 3</small><h2>'+titles[stage]+'</h2><p>'+rule+'</p>'+body+'<div id="msg" role="status"></div>'+action('Hint','hint()','quiet'))
+}
+function say(t){$('msg').textContent=t}
+let hint
+function shuffle(a){for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function grid(cols,n){
+ $('board').style.setProperty('--cols',cols)
+ $('board').innerHTML=Array.from({length:n},(_,i)=>'<button aria-label="Tile '+(i+1)+'"></button>').join('')
+ return [...$('board').children]
+}
+const board='<div class="grid" id="board"></div>'
+function pairs(){
+ game('Tap two cards. Find all six matching pairs for the puppy.',board)
+ const faces=shuffle(Array.from('🐶🐾🦴🎄🎁🧸'.repeat(2))),cells=grid(4,12)
+ let first=-1,busy=false,count=0
+ function close(i){cells[i].className='back';cells[i].textContent='❄'}
+ cells.forEach((b,i)=>{
+ close(i);b.onclick=()=>{
+ if(busy||b.disabled||i===first)return
+ cells.forEach(x=>x.classList.remove('guide'))
+ b.textContent=faces[i];b.className=''
+ if(first===-1){first=i;return say('Find the other '+faces[i])}
+ const j=first;first=-1
+ if(faces[j]===faces[i]){
+ b.disabled=cells[j].disabled=true;b.className=cells[j].className='found'
+ say(++count+' of 6 pairs found!')
+ if(count===6)after(550,win)
+ }else{busy=true;say('Try another pair.');after(950,()=>{close(i);close(j);busy=false})}
+ }
+ })
+ hint=()=>{if(busy)return;const j=first<0?cells.findIndex(b=>!b.disabled):first;if(j<0)return;cells.forEach((b,i)=>{if(faces[i]===faces[j])b.classList.add('guide')})}
+ say('0 of 6 pairs found')
+}
+function parcel(round,odd){
+ const paper=round===0&&odd?'#218678':'#ce4056',band=round===1&&odd?'#96e9da':'#ffcd54',stamp=round===2&&odd?'♥':'★'
+ return '<svg viewBox="0 0 100 100"><g stroke="'+band+'" stroke-width="7" fill="none"><path d="M50 32 C11 27 35 -8 50 32 C65 -8 89 27 50 32"/></g><rect x="17" y="34" width="66" height="54" rx="7" fill="'+paper+'"/><rect x="11" y="28" width="78" height="18" rx="5" fill="'+paper+'"/><path d="M17 46H83" stroke="#0002" stroke-width="5"/><path d="M50 28V88" stroke="'+band+'" stroke-width="15"/><text x="69" y="77" fill="white" text-anchor="middle" font-size="22">'+stamp+'</text></svg>'
+}
+function parcels(round=0){
+ game('One present is different. Tap it to rescue it from the wrong pile.',board)
+ const cols=round+3,cells=grid(cols,cols*cols),odd=Math.floor(Math.random()*cells.length)
+ let busy=false
+ say('Pile '+(round+1)+' of 3')
+ hint=()=>{say(['Check the wrapping paper.','Look at the ribbon.','Check the little white stamps.'][round]);cells[odd].classList.add('guide')}
+ cells.forEach((b,i)=>{b.innerHTML=parcel(round,i===odd);b.onclick=()=>{
+ if(busy)return
+ if(i!==odd){b.disabled=true;b.style.opacity=.45;return say('That one matches. Look again!')}
+ busy=true;b.className='found';say('You found it!');after(600,()=>round===2?win():parcels(round+1))
+ }})
+}
+function sequence(rule,icons,steps,round,pattern,next){
+ const seq=steps[round],visible=pattern?seq.length-1:seq.length
+ game(rule,'<small>Round '+(round+1)+' of 3</small><div class="strip" id="strip"></div><div class="choices" id="choices"></div>')
+ let pos=pattern?visible:0,busy=false
+ function draw(){
+ $('strip').innerHTML=Array.from(seq,(d,i)=>'<span style="color:'+(i<pos?'#6ef3ad':'white')+'">'+(i<visible||i<pos?icons[d]:'?')+(i<pos&&!pattern?'<small>✓</small>':'')+'</span>').join('')
+ }
+ draw()
+ $('choices').innerHTML=icons.map(x=>'<button>'+x+'</button>').join('')
+ const choices=[...$('choices').children]
+ hint=()=>{if(!busy){choices[seq[pos]].classList.add('guide');say('Tap the golden outline.')}}
+ say(pattern?'What comes next?':'Start on the left.')
+ choices.forEach((b,i)=>b.onclick=()=>{
+ if(busy)return
+ if(i!==Number(seq[pos]))return say(pattern?'Look for the repeating group.':'Try the next treat without a tick.')
+ b.classList.remove('guide');pos++;draw()
+ if(pos===seq.length){busy=true;say(pattern?'Lights on!':'Order ready!');after(650,()=>round===2?win():next(round+1))}
+ else say('Keep going!')
+ })
+}
+function cafe(r=0){sequence('Pack the treats from left to right. Tap the big treats below to fill each order.',Array.from('🍪🍓🥨🧁'),['021','3120','102321'],r,false,cafe)}
+function lights(r=0){sequence('The lights repeat in a pattern. Tap the shape that replaces the question mark.',Array.from('🔴⭐💚🔷'),['01010','221221','0310310'],r,true,lights)}
+const dirs=[-5,-1,5,1],arrows=['↑','←','↓','→']
+const rocks=river?[2,4,10,14,19]:[2,16,17,21,24],gifts=river?[24,6,9]:[1,5,22]
+function glide(p,m,d){
+ let route=[]
+ while(p+d>=0&&p+d<25&&!rocks.includes(p+d)&&(Math.abs(d)===5||Math.floor(p/5)===Math.floor((p+d)/5))){
+ p+=d;route.push(p)
+ if(gifts.includes(p))m|=1<<gifts.indexOf(p)
+ }
+ return {p,m,route}
+}
+function solve(p,m){
+ let queue=[{p,m,path:[]}],seen=new Set()
+ for(const state of queue){
+ if(state.m===7)return state.path
+ const id=state.p*8+state.m
+ if(seen.has(id))continue
+ seen.add(id)
+ for(const d of dirs)queue.push({...glide(state.p,state.m,d),path:state.path.concat(d)})
+ }
+ return null
+}
+function lake(){
+ game('Collect all three gifts. Tap an arrow to slide until you hit a tree or the edge.',board+'<div class="choices" id="moves" style="margin:12px auto 0"></div>')
+ const cells=grid(5,25)
+ let p=0,m=0,busy=false,history=[]
+ $('moves').innerHTML=arrows.map((x,i)=>'<button style="max-width:60px;font-size:30px" aria-label="'+['Up','Left','Down','Right'][i]+'">'+x+'</button>').join('')
+ let buttons=[...$('moves').children]
+ $('main').querySelector('.panel').insertAdjacentHTML('beforeend',' <button class="quiet" id="undo">Undo</button> <button class="quiet" id="reset">Reset lake</button>')
+ function draw(){
+ cells.forEach((b,i)=>{
+ b.className=rocks.includes(i)?'rock':'ice'
+ b.textContent=i===p?(river?'🐶':'🐻'):rocks.includes(i)?'🌲':gifts.includes(i)&&!(m&(1<<gifts.indexOf(i)))?'🎁':''
+ b.disabled=true
+ })
+ buttons.forEach((b,i)=>{b.className='';b.disabled=busy||!glide(p,m,dirs[i]).route.length;b.style.opacity=b.disabled?.43:1})
+ $('undo').disabled=busy||!history.length;$('reset').disabled=busy
+ say(gifts.filter((_,i)=>m&(1<<i)).length+' of 3 gifts collected')
+ }
+ function move(d){
+ if(busy)return
+ const route=glide(p,m,d).route
+ if(!route.length)return
+ history.push([p,m]);busy=true
+ function step(){
+ p=route.shift()
+ if(gifts.includes(p))m|=1<<gifts.indexOf(p)
+ draw()
+ if(route.length)after(125,step)
+ else if(m===7)after(425,win)
+ else {busy=false;draw();if(!solve(p,m))say('This corner is tricky. Tap Undo or Reset lake.')}
+ }
+ step()
+ }
+ buttons.forEach((b,i)=>b.onclick=()=>move(dirs[i]))
+ $('undo').onclick=()=>{if(!busy&&history.length){[p,m]=history.pop();draw()}}
+ $('reset').onclick=()=>{if(!busy){p=m=0;history=[];draw()}}
+ hint=()=>{if(busy)return;let path=solve(p,m);if(!path)return say('Tap Undo or Reset lake to try a new route.')
+ let i=dirs.indexOf(path[0]);buttons[i].className='guide';say('Slide '+['up','left','down','right'][i]+' next.')}
+ draw()
+}
+home()
+</script></body></html>

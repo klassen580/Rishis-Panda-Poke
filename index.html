@@ -2295,6 +2295,19 @@ function askParentWire(q){q('paskon').onchange=()=>{S.set.askOn=q('paskon').chec
   const c=q('paskclear');if(c)c.onclick=()=>{if(confirm("Clear Rishi's question log? His questions and answers will be removed from this device.")){S.askLog=[];save();parentPage()}}}
 main.addEventListener('click',e=>{const b=e.target.closest('[data-go="ask"]');if(b){endGame();askShown=null;view='ask';render();scrollTo({top:0})}});
 
+// ---- Christmas morning (Dec 25): three games reveal this kid's secret vault code
+const XMORN={from:'2026-12-25',until:'2026-12-31'};
+const xmornOn=()=>today>=XMORN.from&&today<=XMORN.until;
+function openMorning(){let o=document.getElementById('xvault');if(o)o.remove();
+  o=document.createElement('div');o.id='xvault';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-label','Christmas morning');
+  o.innerHTML='<div class="mmbar"><b>🎄 Christmas morning</b><button id="xvclose" class="go">✕ Back to the paper</button></div><iframe title="Christmas morning" src="christmas-morning.html"></iframe>';
+  document.body.appendChild(o);document.body.style.overflow='hidden';
+  o.querySelector('#xvclose').onclick=()=>{o.remove();document.body.style.overflow=''}}
+function xmornPrompt(){modal(`<div class="xhint"><div class="xhtop" aria-hidden="true">🎄 🎅 🎄</div><h3>Merry Christmas!</h3>
+  <p class="xhtxt">Osha needs your help to open the Christmas vault! Win three games to reveal your secret code.</p>
+  <div class="rbtns"><button id="xvlater">Later</button><button id="xvgo" class="go">⭐ Let's play</button></div></div>`);
+  document.getElementById('xvlater').onclick=closeModal;document.getElementById('xvgo').onclick=()=>{closeModal();openMorning()}}
+document.addEventListener('click',e=>{if(e.target.closest('[data-xmorn]'))openMorning()});
 // ---- Christmas Vault (Monday Dec 21 hint): two games unlock Santa's secret letter
 const XVAULT={from:'2026-12-21',until:'2026-12-25'};
 const xvaultOn=()=>today>=XVAULT.from&&today<=XVAULT.until;
@@ -2312,7 +2325,7 @@ document.addEventListener('click',e=>{if(e.target.closest('[data-xvault]'))openV
 const XHINT={until:'2026-12-25',text:()=>{const n=xhintSleeps();return`Remember the 5 letters from last week's hint? This week we add another hint... the second word in your present also has 5 letters. ${n>1?`Only ${n} days till you find out!`:n===1?'Only 1 day till you find out!':"Today's the day you find out!"}`}};
 const xhintOn=()=>today<=XHINT.until;
 function xhintSleeps(){const d=new Date(XHINT.until+'T00:00:00'),t=new Date(today+'T00:00:00');return Math.round((d-t)/864e5)}
-function xhintCardHTML(){if(xvaultOn())return`<button class="cd xhcard" data-xvault><span class="cdi">🔐</span><b>Vault</b><p>This week's Christmas hint! Play 2 games to open Santa's letter.</p></button>`;return xhintOn()?`<button class="cd xhcard" data-xhint><span class="cdi">🎁</span><b>?????<br>?????</b><p>New present hint! Tap to read it.</p></button>`:''}
+function xhintCardHTML(){if(xmornOn())return`<button class="cd xhcard" data-xmorn><span class="cdi">🎅</span><b>Merry<br>Christmas!</b><p>Win 3 games to reveal your secret vault code.</p></button>`;if(xvaultOn())return`<button class="cd xhcard" data-xvault><span class="cdi">🔐</span><b>Vault</b><p>This week's Christmas hint! Play 2 games to open Santa's letter.</p></button>`;return xhintOn()?`<button class="cd xhcard" data-xhint><span class="cdi">🎁</span><b>?????<br>?????</b><p>New present hint! Tap to read it.</p></button>`:''}
 function showXHint(){const n=xhintSleeps();
   modal(`<div class="xhint"><div class="xhtop" aria-hidden="true">🎄 🎁 🎄</div><h3>Secret Present Hint!</h3><p class="xhtxt">${XHINT.text()}</p>
     <div class="xhslots" aria-label="Two words, 5 letters each"><span class="xhw">${'<i>?</i>'.repeat(5)}</span><span class="xhw">${'<i>?</i>'.repeat(5)}</span></div>
@@ -2320,9 +2333,9 @@ function showXHint(){const n=xhintSleeps();
     <div class="rbtns"><button id="xhsay">🔊 Read it to me</button><button id="xhok" class="go">I'm thinking… 🤔</button></div></div>`);
   document.getElementById('xhok').onclick=closeModal;document.getElementById('xhsay').onclick=()=>speak('Secret present hint! '+XHINT.text().replace(/\.\.\./g,','))}
 document.addEventListener('click',e=>{if(e.target.closest('[data-xhint]'))showXHint()});
-(function xhintAuto(){const vault=xvaultOn(),k=vault?'xvaultDay':'xhint2Day';if(!xhintOn()||S[k]===today)return;let tries=0;
+(function xhintAuto(){const morn=xmornOn(),vault=!morn&&xvaultOn(),k=morn?'xmornDay':vault?'xvaultDay':'xhint2Day';if(!(xhintOn()||morn)||S[k]===today)return;let tries=0;
   const t=setInterval(()=>{tries++;if(tries>120||S[k]===today){clearInterval(t);return}
-    if(!modalEl.hidden||view!=='today'||document.hidden)return;clearInterval(t);S[k]=today;save();vault?xvaultPrompt():showXHint()},1000)})();
+    if(!modalEl.hidden||view!=='today'||document.hidden)return;clearInterval(t);S[k]=today;save();morn?xmornPrompt():vault?xvaultPrompt():showXHint()},1000)})();
 // ---- parent corner & screen time
 function parentPage(){
   const used=Math.round(S.time.s/60),[bm,bd]=(S.set.bday||'-').split('-');
@@ -2591,7 +2604,7 @@ async function updateWeather(){const tw=S.set.town;if(!tw||(S.wx&&S.wx.d===today
     const line=wxLine(S.wx,tw.name);document.getElementById('weather').textContent=line;wxKind=kindOfWx(line);if(view==='pet')render()}catch(e){}}
 updateWeather();
 
-function render(){render0();try{const c=document.getElementById('cdtop');c.innerHTML=view==='today'?(xhintOn()?(cdTopHTML()||'<div class="countdowns"></div>').replace('<div class="countdowns">','<div class="countdowns">'+xhintCardHTML()):cdTopHTML()):''}catch(e){}try{musicSync()}catch(e){}try{placeGolden();checkBadges()}catch(e){window.__showErr&&window.__showErr('extras: '+e.message)}}
+function render(){render0();try{const c=document.getElementById('cdtop');c.innerHTML=view==='today'?(xhintOn()||xmornOn()?(cdTopHTML()||'<div class="countdowns"></div>').replace('<div class="countdowns">','<div class="countdowns">'+xhintCardHTML()):cdTopHTML()):''}catch(e){}try{musicSync()}catch(e){}try{placeGolden();checkBadges()}catch(e){window.__showErr&&window.__showErr('extras: '+e.message)}}
 
 // ================= RISHI'S ART STUDIO =================
 const LINEART={"happy": "images/lineart-happy.png", "sad": "images/lineart-sad.png", "mega": "images/lineart-mega.png", "princess": "images/lineart-princess.png"};
