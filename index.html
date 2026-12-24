@@ -2296,7 +2296,7 @@ function askParentWire(q){q('paskon').onchange=()=>{S.set.askOn=q('paskon').chec
 main.addEventListener('click',e=>{const b=e.target.closest('[data-go="ask"]');if(b){endGame();askShown=null;view='ask';render();scrollTo({top:0})}});
 
 // ---- Christmas morning (Dec 25): three games reveal this kid's secret vault code
-const XMORN={from:'2026-12-25',until:'2026-12-31'};
+const XMORN={from:'2026-12-24',until:'2026-12-31'};
 const xmornOn=()=>today>=XMORN.from&&today<=XMORN.until;
 function openMorning(){let o=document.getElementById('xvault');if(o)o.remove();
   o=document.createElement('div');o.id='xvault';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-label','Christmas morning');
